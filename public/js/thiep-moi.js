@@ -115,7 +115,7 @@ envelope.addEventListener('close', () => { clearTimeout(coverTimer); syncScrollL
 reducedMotion.addEventListener('change', () => { if (reducedMotion.matches && opening) finishOpening(); });
 showEnvelope();
 
-const targetDate = new Date('2026-12-20T17:00:00+07:00').getTime();
+const targetDate = new Date('2027-01-03T17:00:00+07:00').getTime();
 function updateCountdown() {
   const remaining = Math.max(0, targetDate - Date.now());
   const values = [Math.floor(remaining / 86400000), Math.floor(remaining / 3600000) % 24, Math.floor(remaining / 60000) % 60, Math.floor(remaining / 1000) % 60];

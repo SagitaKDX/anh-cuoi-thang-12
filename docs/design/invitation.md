@@ -7,7 +7,7 @@
 ## Information preserved
 
 - Groom: Lã Tiến Anh. Bride: Đỗ Thị Thanh Thư.
-- Wedding: Sunday, 20 December 2026, with guest reception at 17:00 in TP. Hòa Bình (UTC+07:00).
+- Wedding: Sunday, 3 January 2027, with guest reception at 17:00 in TP. Hòa Bình (UTC+07:00).
 - Schedule: 17:00 reception, 17:30 ceremony and banquet, 18:15 celebration, and 19:30 closing thanks.
 - The precise venue address and wedding gift/bank details are pending. The invitation says so explicitly; the map currently points to Hòa Bình rather than an invented venue.
 - The love story remains illustrative, and the two existing guestbook messages remain labeled as samples for this preview.
@@ -16,17 +16,17 @@
 
 Warm ivory paper and restrained burgundy set the palette. Cormorant Garamond gives names, dates and headings a literary character; Be Vietnam Pro keeps Vietnamese body text and controls clear. Generous spacing, thin rules, asymmetric photographic composition and varied section layouts replace the earlier repeated cards, strong gradients, lattice patterns and decorative flying graphics.
 
-The opening is a folded paper envelope with a wax-style typographic seal. Its pop-up uses the supplied transparent `couple-cutout.png`, cropped to the subject and optimized as `couple-popup.webp`, as a separate photographic foreground above an ivory mat. The flap, letter, folded paper and photograph move in a finite sequence with small changes in depth and light. Guests can skip the opening or replay it; reduced-motion preferences bypass the animated sequence.
+The opening is a folded paper envelope with a wax-style typographic seal. The pop-up album sequence is described in "Opening and photo album" below. Guests can skip the opening or replay it; reduced-motion preferences bypass the animated sequence.
 
-The portrait is the couple’s existing image, not a replacement stock photograph. The pop-up uses the existing cutout, not a newly generated illustration. Decorative and control icons are official downloaded Phosphor thin SVGs with their original paths, not custom-drawn substitutes.
+All photographs are the couple’s own images, not stock photographs or generated illustrations. Decorative and control icons are official downloaded Phosphor thin SVGs with their original paths, not custom-drawn substitutes.
 
 ## Preview behavior
 
-The countdown uses `2026-12-20T17:00:00+07:00`. Calendar and map links retain this date and Hòa Bình context. The official YouTube IFrame API prepares I Do (911 ft Đức Phúc) on the cover, with playback starting only when the guest taps open or skip. A floating button pauses or resumes the same player; scrolling and replay do not restart the track. The footer can expand the official player, including a direct YouTube fallback if playback is blocked. No music file is downloaded or redistributed.
+The countdown uses `2027-01-03T17:00:00+07:00`. Calendar and map links retain this date and Hòa Bình context. The official YouTube IFrame API prepares I Do (911 ft Đức Phúc) on the cover, with playback starting only when the guest taps open or skip. A floating button pauses or resumes the same player; scrolling and replay do not restart the track. The footer can expand the official player, including a direct YouTube fallback if playback is blocked. No music file is downloaded or redistributed.
 
 RSVP is a local demonstration: attendance and guestbook additions are saved in the current browser’s local storage. Nothing is delivered remotely, emailed to the couple or shared across devices. The form and confirmation message disclose this limitation. A real delivery service must be connected before using the form to collect guests’ responses.
 
-Native dialogs support keyboard use, with clear close/skip controls and focus handling. The invitation is responsive, and the planner preview can show the same page at phone or desktop width.
+Native dialogs support keyboard use, with clear close/skip controls and focus handling. The invitation is responsive on phone and desktop.
 
 ## Sources and asset provenance
 
