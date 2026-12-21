@@ -2,7 +2,7 @@
 
 ## Scope
 
-`public/thiep-moi.html` is the canonical invitation. Its styles and interactions live in `public/css/thiep-moi.css` and `public/js/thiep-moi.js`. The planner’s `WeddingInvitePreview` embeds this same page, with desktop and phone preview controls, so the invitation has one implementation. Other planning pages retain their existing behavior.
+`public/index.html` is the invitation and the whole site. The earlier photo-shoot planner (React) was removed on 21 December 2026. `public/thiep-moi.html` now only redirects old links to the home page. Styles and interactions live in `public/css/` and `public/js/`. The build copies `public/` to `dist/` without a bundler.
 
 ## Information preserved
 
@@ -48,3 +48,11 @@ Production build and whitespace checks pass. Browser QA covers 320, 390, 768, 14
 ## Scroll and photograph interactions
 
 The main printed portrait tilts in actual CSS perspective with passive touch or pointer movement, realistic paper edge, offset shadow and restrained reflected light. It settles on release and stops work offscreen. Scroll motion opens the date plane, lifts story chapters once and draws the event timeline; numerals in the live countdown remain still. The progress rail and all spatial effects respect reduced motion. CSS and JavaScript are isolated in `portrait-depth` and `scroll-moments` modules.
+
+## Opening and photo album (21 December 2026)
+
+The opening sequence is one authored moment in six beats: the seal is pressed and springs loose, the flap opens, and three wedding prints rise from the envelope back to front. The prints develop from a pale, soft exposure into sharp colour. After a short pause, the camera pushes into the front print and the side prints fall out of focus. The sheet then lifts away, and the same garden photograph lands as the hero portrait while the names develop. Timings are in `css/opening-album.css`; `js/thiep-moi.js` measures the front print before the push.
+
+The album section shows the two riverside sunset photographs and the family-meeting photograph as prints on paper. Each print develops once when it reaches the guest. Inside each frame, the photograph moves slower than the frame, and a warm river light grows as the guest scrolls. On desktop, a print leans toward the pointer. Reduced motion shows every print developed and still. The code is in `css/photo-album.css` and `js/photo-album.js`.
+
+Motion grammar comes from the film-style guides in [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar): pop-up pieces rise back to front with a small hinge overshoot, images develop like prints, transitions use the paper itself instead of cross-fades, and one warm light grows over the arc.

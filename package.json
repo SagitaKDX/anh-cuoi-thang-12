@@ -1,20 +1,14 @@
 {
-  "name": "anh-cuoi-thang-12",
+  "name": "thiep-cuoi-thanh-thu-tien-anh",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "lucide-react": "^0.511.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "dev": "vite public --host 127.0.0.1",
+    "build": "rm -rf dist && cp -R public dist",
+    "preview": "vite preview --outDir dist"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.5.0",
     "vite": "^6.3.5"
   }
 }

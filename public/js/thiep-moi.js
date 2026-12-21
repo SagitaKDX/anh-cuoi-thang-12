@@ -4,7 +4,50 @@ const $ = (selector) => document.querySelector(selector);
 const envelope = $('#envelope');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let coverTimer;
+let revealTimer;
+let pushTimer;
+
+function pushIntoPrint() {
+  const scene = envelope.querySelector('.envelope-scene');
+  const print = envelope.querySelector('.popup-card-front');
+  const card = print.getBoundingClientRect();
+  const box = scene.getBoundingClientRect();
+  if (!card.width || !box.width) return;
+  const centerX = card.left + card.width / 2;
+  const centerY = card.top + card.height / 2;
+  const scale = Math.min((window.innerWidth * 0.78) / card.width, (window.innerHeight * 0.64) / card.height, 3.2);
+  scene.style.setProperty('--push-ox', `${(centerX - box.left).toFixed(1)}px`);
+  scene.style.setProperty('--push-oy', `${(centerY - box.top).toFixed(1)}px`);
+  scene.style.setProperty('--push-x', `${(window.innerWidth / 2 - centerX).toFixed(1)}px`);
+  scene.style.setProperty('--push-y', `${(window.innerHeight * 0.47 - centerY).toFixed(1)}px`);
+  scene.style.setProperty('--push-s', scale.toFixed(3));
+  envelope.classList.add('is-pushing');
+}
+
+function beginPush() {
+  if (!opening) return;
+  pushIntoPrint();
+  revealTimer = window.setTimeout(() => {
+    envelope.classList.add('is-lifting');
+    revealInvitation();
+    clearTimeout(coverTimer);
+    coverTimer = window.setTimeout(finishOpening, 800);
+  }, 1350);
+}
+
+function resetOpeningClasses() {
+  clearTimeout(pushTimer);
+  envelope.classList.remove('is-opening', 'is-pushing', 'is-lifting');
+}
 let opening = false;
+
+// Replays the landing of the hero portrait and the developing names.
+function revealInvitation() {
+  const root = document.documentElement;
+  root.classList.remove('invite-revealed');
+  void root.offsetWidth;
+  root.classList.add('invite-revealed');
+}
 
 function syncScrollLock() {
   document.body.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
@@ -12,8 +55,10 @@ function syncScrollLock() {
 
 function finishOpening() {
   clearTimeout(coverTimer);
+  clearTimeout(revealTimer);
+  if (!opening && envelope.open && !reducedMotion.matches) revealInvitation();
   if (envelope.open) envelope.close();
-  envelope.classList.remove('is-opening');
+  resetOpeningClasses();
   opening = false;
   $('#open-btn').disabled = false;
   $('#open-seal').disabled = false;
@@ -23,8 +68,9 @@ function finishOpening() {
 
 function showEnvelope() {
   clearTimeout(coverTimer);
+  clearTimeout(revealTimer);
   opening = false;
-  envelope.classList.remove('is-opening');
+  resetOpeningClasses();
   $('#open-btn').disabled = false;
   $('#open-seal').disabled = false;
   $('#cover-hint').textContent = 'Chạm để mở một niềm vui.';
@@ -44,8 +90,20 @@ function openEnvelope() {
   $('#open-seal').disabled = true;
   $('#cover-hint').textContent = 'Dành cho ngày mình chung đôi.';
   envelope.classList.add('is-opening');
-  // One sequence, with a finite fallback if the animation is interrupted.
-  coverTimer = window.setTimeout(finishOpening, 3000);
+  // Beats after the prints have risen (see opening-album.css): a short breath,
+  // a camera push into the front print, then the sheet is lifted away.
+  const front = envelope.querySelector('.popup-card-front');
+  const afterRise = (event) => {
+    if (event.animationName !== 'card-rise') return;
+    front.removeEventListener('animationend', afterRise);
+    clearTimeout(pushTimer);
+    pushTimer = window.setTimeout(beginPush, 260);
+  };
+  front.addEventListener('animationend', afterRise);
+  // If animation events never arrive, keep the same beats on a clock.
+  pushTimer = window.setTimeout(() => { front.removeEventListener('animationend', afterRise); beginPush(); }, 4500);
+  // One sequence, with a finite fallback if anything is interrupted.
+  coverTimer = window.setTimeout(finishOpening, 7500);
 }
 
 $('#open-btn').addEventListener('click', openEnvelope);

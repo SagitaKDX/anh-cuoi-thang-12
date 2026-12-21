@@ -80,7 +80,7 @@ img { display: block; max-width: 100%; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 104px; padding-block: 64px 96px; min-height: min(760px, calc(100svh - 104px)); }
 .hero-portrait { position: relative; margin: 0 8px 0 16px; }
 .portrait-mat { padding: 12px 12px 0; background: var(--paper-light); box-shadow: 4px 20px 40px var(--paper-shadow); transform: rotate(-3deg); }
-.portrait-mat img { width: 100%; height: min(530px, 56svh); min-height: 380px; object-fit: cover; object-position: 50% 58%; filter: saturate(.75); }
+.portrait-mat img { width: 100%; height: min(530px, 56svh); min-height: 380px; object-fit: cover; object-position: 50% 72%; filter: saturate(.9); }
 .portrait-mat figcaption { padding: 12px 4px 16px; font-family: var(--font-display); color: var(--muted); font-size: 21px; font-style: italic; }
 .portrait-script { position: absolute; right: -40px; bottom: -36px; color: var(--wine); font-family: var(--font-display); font-size: 40px; font-style: italic; transform: rotate(-9deg); }
 .hero-copy h1 { max-width: 500px; color: var(--wine); font-size: clamp(4.5rem, 6.7vw, 6rem); line-height: .95; letter-spacing: -.035em; }
@@ -214,29 +214,6 @@ input:user-invalid { border-color: var(--wine); }
 .cover-open:hover { color: var(--wine-hover); }
 .cover-actions p { margin-top: 16px; color: var(--muted); font-size: .75rem; }
 .cover-skip { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); right: 24px; min-height: 44px; padding: 8px; border: 0; background: var(--transparent); color: var(--muted); font-size: .75rem; text-decoration: underline; text-underline-offset: 4px; }
-.popup-print { position: absolute; z-index: 3; bottom: 18%; left: 29%; width: 42%; padding: 12px 12px 0; background: var(--paper-light); transform-origin: 50% 100%; transform-style: preserve-3d; transform: translate3d(0, 25%, -4px) rotateX(-88deg); opacity: 1; box-shadow: 4px 16px 32px var(--fold-shadow); }
-.js .popup-print { opacity: 0; }
-.popup-portrait { position: relative; aspect-ratio: 1.1; transform-style: preserve-3d; }
-.popup-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.popup-background { display: none; }
-.popup-portrait .popup-people { inset: auto -9% 0; width: 118%; max-width: none; height: 155% !important; object-fit: contain !important; object-position: bottom; transform-origin: center 90%; filter: drop-shadow(0 8px 8px var(--fold-shadow)); }
-.popup-print > p { padding-block: 8px 12px; color: var(--wine); font-family: var(--font-display); font-size: clamp(14px, 2vw, 22px); text-align: center; line-height: 1.2; }
-.popup-print::after { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, var(--transparent) 32%, var(--glint) 50%, var(--transparent) 68%); opacity: 0; pointer-events: none; }
-.envelope-overlay.is-opening .paper-envelope { transform: rotate(0) translate3d(0, 16%, 0) rotateX(20deg); }
-.envelope-overlay.is-opening .envelope-flap { animation: unfold-flap 800ms var(--ease-paper) forwards; }
-.envelope-overlay.is-opening .wax-seal { animation: release-seal 400ms ease forwards; pointer-events: none; }
-.envelope-overlay.is-opening .popup-print { animation: raise-portrait 1500ms 350ms var(--ease-paper) forwards; }
-.envelope-overlay.is-opening .popup-people { animation: lift-people 1400ms 550ms var(--ease-paper) forwards; }
-.envelope-overlay.is-opening .popup-print::after { animation: paper-light 1600ms 500ms ease forwards; }
-.envelope-overlay.is-opening .cover-heading { opacity: 0; transform: translateY(-16px); }
-.envelope-overlay.is-opening .cover-open { opacity: 0; pointer-events: none; }
-.envelope-overlay.is-opening { animation: leave-cover 550ms 2400ms ease forwards; }
-@keyframes unfold-flap { 0% { transform: rotateX(0); z-index: 7; } 48% { z-index: 7; } 49%,100% { z-index: 1; } 100% { transform: rotateX(180deg); } }
-@keyframes release-seal { to { opacity: 0; transform: translateY(32px) rotate(14deg) scale(.8); } }
-@keyframes raise-portrait { 0% { opacity: 0; transform: translate3d(0, 25%, -4px) rotateX(-88deg); } 18% { opacity: 1; } 65% { opacity: 1; transform: translate3d(0, -26%, 60px) rotateX(-10deg); } 100% { opacity: 1; transform: translate3d(0, -24%, 72px) rotateX(-20deg); } }
-@keyframes lift-people { to { transform: translateZ(36px) rotateX(-4deg) scale(1.015); } }
-@keyframes paper-light { 30%,60% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes leave-cover { to { opacity: 0; } }
 @media (min-width: 1600px) { .hero { min-height: 780px; } .portrait-mat img { height: 580px; } }
 @media (max-width: 1100px) {
   .wrap { width: calc(100% - 72px); }
@@ -257,7 +234,7 @@ input:user-invalid { border-color: var(--wine); }
   .hero { min-height: auto; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 28px 12px 64px; text-align: center; }
   .hero-portrait { width: min(360px, 88%); margin: 0 auto; }
   .portrait-mat { padding: 8px 8px 0; }
-  .portrait-mat img { height: min(32svh, 340px); min-height: 220px; object-position: 50% 52%; }
+  .portrait-mat img { height: min(32svh, 340px); min-height: 220px; object-position: 50% 70%; }
   .portrait-mat figcaption { font-size: 19px; padding: 8px 4px 12px; text-align: left; }
   .portrait-script { right: -28px; bottom: -24px; font-size: 30px; }
   .hero-copy h1 { max-width: none; font-size: clamp(3.5rem, 11vw, 5rem); line-height: 1; }
@@ -311,8 +288,6 @@ input:user-invalid { border-color: var(--wine); }
   .envelope-front-names span { margin-top: 8px; font-size: 12px; }
   .wax-seal { width: 64px; height: 64px; left: calc(50% - 32px); top: 37%; padding: 8px; }
   .wax-seal > span { font-size: 25px; }
-  .popup-print { width: 58%; left: 21%; bottom: 12%; padding: 8px 8px 0; }
-  .popup-print > p { padding-block: 8px 12px; font-size: 17px; }
   .cover-actions { padding-bottom: 64px; }
   .cover-skip { right: 12px; }
 }
@@ -323,7 +298,6 @@ input:user-invalid { border-color: var(--wine); }
   .envelope-overlay[open] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; padding: 32px; gap: 16px; }
   .cover-heading { grid-column: 1; align-self: end; }
   .envelope-scene { grid-column: 2; grid-row: 1 / 3; width: min(100%, 340px); }
-  .popup-print { bottom: 0; }
   .cover-actions { grid-column: 1; align-self: start; padding-bottom: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
