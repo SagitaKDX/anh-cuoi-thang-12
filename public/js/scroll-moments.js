@@ -1,172 +1,116 @@
-let scrollMomentsController;
+// scroll-moments.js: the shared reveal engine.
+//
+// Markup opts in with data-verb="hinge" | "polish" | "gild" | "stamp" | "leaf" (base states: css/scroll-moments.css).
+// The engine adds .is-shown once (and .is-done when the animation has ended), when 35% of the element is in view (or when it fills half of the viewport),
+// and only after the page is visible (html.thiep-open, event thiep:shown). Siblings that share a verb get --i = 0, 1, 2 ...
+// The engine sets html.moments when it starts; the start states hide nothing before that.
+// With prefers-reduced-motion: reduce it does nothing: the CSS then shows every final state. To add elements later, dispatch 'thiep:scan' on document.
+const root = document.documentElement;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const seen = new WeakSet();
+let observer;
 
-/** Enhance the existing invitation without changing its text, layout order or controls. */
-export function initScrollMoments() {
-  if (scrollMomentsController) return scrollMomentsController;
-
-  const page = document.documentElement;
-  const invitation = document.querySelector('#invitation');
-  if (!invitation || !('IntersectionObserver' in window)) return null;
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const pendingReveals = new Set();
-  const dateSection = invitation.querySelector('.date-section');
-  const datePlane = dateSection?.querySelector('.date-layout > div:first-child');
-  const rail = document.createElement('div');
-  const progress = document.createElement('span');
-  rail.className = 'scroll-reading-progress';
-  rail.setAttribute('aria-hidden', 'true');
-  rail.append(progress);
-  document.body.append(rail);
-
-  let revealObserver;
-  let dateObserver;
-  let dateInView = false;
-  let dateFinished = false;
-  let frame = 0;
-  let listening = false;
-  let disposed = false;
-  let lastProgress = -1;
-  let lastDateProgress = -1;
-
-  const clamp = (value) => Math.max(0, Math.min(1, value));
-  const mark = (element, className, delay = 0) => {
-    element.classList.add(className);
-    element.style.setProperty('--moment-delay', `${delay}ms`);
-    const bounds = element.getBoundingClientRect();
-    if (bounds.top < window.innerHeight - 24) {
-      element.classList.add('is-scroll-visible');
-    } else {
-      pendingReveals.add(element);
-    }
+function show(element) {
+  if (element.classList.contains('is-shown')) return;
+  element.style.willChange = 'transform, opacity';
+  const settle = (event) => {
+    if (event && event.target !== element) return;
+    element.style.removeProperty('will-change');
+    element.classList.add('is-done');
+    element.removeEventListener('animationend', settle);
+    element.removeEventListener('animationcancel', settle);
   };
+  element.addEventListener('animationend', settle);
+  element.addEventListener('animationcancel', settle);
+  window.setTimeout(settle, 2600);
+  element.classList.add('is-shown');
+}
 
-  invitation.querySelectorAll('.family-section > h2, .story-intro > h2, .venue-copy > h2, .rsvp-copy > h2, .section-heading, .footer-sign > p').forEach((heading) => {
-    mark(heading, 'scroll-heading');
+function scan() {
+  const elements = [...document.querySelectorAll('[data-verb]')].filter((element) => !seen.has(element));
+  if (!elements.length) return;
+  elements.forEach((element) => {
+    seen.add(element);
+    const verb = element.dataset.verb;
+    const peers = [...element.parentElement.children].filter((peer) => peer.dataset.verb === verb);
+    if (peers.length > 1) element.style.setProperty('--i', String(peers.indexOf(element)));
   });
-  invitation.querySelectorAll('.story-chapters > details').forEach((chapter, index) => {
-    mark(chapter, 'scroll-chapter', Math.min(index * 45, 135));
-  });
-  invitation.querySelectorAll('.event-timeline > li').forEach((row, index) => {
-    mark(row, 'scroll-timeline-row', Math.min(index * 35, 105));
-  });
-  datePlane?.classList.add('scroll-date-plane');
-
-  function flattenDate() {
-    datePlane?.style.setProperty('--date-fold-angle', '0deg');
-    datePlane?.style.setProperty('--date-lift', '0px');
-    datePlane?.classList.remove('is-scroll-tracking');
-    dateFinished = true;
-    dateInView = false;
-    dateObserver?.disconnect();
+  if (!('IntersectionObserver' in window)) { elements.forEach(show); return; }
+  if (!observer) {
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const viewport = entry.rootBounds ? entry.rootBounds.height : window.innerHeight;
+        if (entry.intersectionRatio < 0.35 && entry.intersectionRect.height < viewport * 0.5) return;
+        show(entry.target);
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: [0, 0.2, 0.35, 0.6, 1] });
   }
+  elements.forEach((element) => observer.observe(element));
+}
 
-  function renderScroll() {
-    frame = 0;
-    if (disposed || document.hidden || reducedMotion.matches) return;
-
-    const viewportHeight = window.innerHeight;
-    const scrollable = document.documentElement.scrollHeight - viewportHeight;
-    const reading = scrollable > 0 ? clamp(window.scrollY / scrollable) : 1;
-    if (Math.abs(reading - lastProgress) > .0001) {
-      rail.style.setProperty('--reading-progress', reading.toFixed(4));
-      lastProgress = reading;
-    }
-
-    if (dateInView && datePlane && !dateFinished) {
-      const bounds = dateSection.getBoundingClientRect();
-      const unfold = clamp((viewportHeight - bounds.top) / (viewportHeight * .6));
-      if (Math.abs(unfold - lastDateProgress) > .001) {
-        // This is one paper plane; the neighbouring countdown never moves.
-        datePlane.style.setProperty('--date-fold-angle', `${(12 * (1 - unfold)).toFixed(3)}deg`);
-        datePlane.style.setProperty('--date-lift', `${(18 * (1 - unfold)).toFixed(3)}px`);
-        lastDateProgress = unfold;
+// The hidden start states exist only under html.moments (css/scroll-moments.css), and only this function sets that class. So a
+// script that did not load leaves every piece in place. A piece that is in view at this moment has been seen: it stays as it is.
+let armed = false;
+function arm() {
+  if (reducedMotion.matches) return;
+  if (!armed) {
+    document.querySelectorAll('[data-verb]').forEach((element) => {
+      const box = element.getBoundingClientRect();
+      if (box.height > 0 && box.bottom > 0 && box.top < window.innerHeight) {
+        element.classList.add('is-shown', 'is-done', 'is-seen');
+        seen.add(element);
       }
-      if (unfold >= 1) flattenDate();
-    }
-  }
-
-  function requestRender() {
-    if (!frame && !disposed && !reducedMotion.matches) frame = window.requestAnimationFrame(renderScroll);
-  }
-
-  function startListening() {
-    if (listening) return;
-    window.addEventListener('scroll', requestRender, { passive: true });
-    window.addEventListener('resize', requestRender, { passive: true });
-    document.addEventListener('visibilitychange', requestRender);
-    listening = true;
-    requestRender();
-  }
-
-  function stopListening() {
-    window.removeEventListener('scroll', requestRender);
-    window.removeEventListener('resize', requestRender);
-    document.removeEventListener('visibilitychange', requestRender);
-    listening = false;
-    if (frame) window.cancelAnimationFrame(frame);
-    frame = 0;
-  }
-
-  function showAll() {
-    pendingReveals.forEach((element) => element.classList.add('is-scroll-visible'));
-    pendingReveals.clear();
-    revealObserver?.disconnect();
-    flattenDate();
-  }
-
-  function syncMotionPreference() {
-    page.classList.toggle('scroll-motion-reduced', reducedMotion.matches);
-    if (reducedMotion.matches) {
-      showAll();
-      stopListening();
-    } else {
-      startListening();
-    }
-  }
-
-  revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-scroll-visible');
-      pendingReveals.delete(entry.target);
-      revealObserver.unobserve(entry.target);
     });
-    if (pendingReveals.size === 0) revealObserver.disconnect();
-  }, { rootMargin: '0px 0px -5% 0px', threshold: .08 });
-  pendingReveals.forEach((element) => revealObserver.observe(element));
-
-  if (dateSection && datePlane) {
-    const bounds = dateSection.getBoundingClientRect();
-    if (bounds.bottom <= 0) {
-      flattenDate();
-    } else {
-      dateObserver = new IntersectionObserver((entries) => {
-        const entry = entries[0];
-        dateInView = entry.isIntersecting && !dateFinished;
-        datePlane.classList.toggle('is-scroll-tracking', dateInView);
-        if (dateInView) requestRender();
-      }, { rootMargin: '10% 0px', threshold: 0 });
-      dateObserver.observe(dateSection);
-    }
+    root.classList.add('moments');
+    armed = true;
   }
+  scan();
+}
 
-  // Only activate visual start states after every observer is ready.
-  page.classList.add('js', 'motion-ready', 'scroll-moments-ready');
-  reducedMotion.addEventListener('change', syncMotionPreference);
-  syncMotionPreference();
+document.addEventListener('thiep:shown', arm);
+document.addEventListener('thiep:scan', () => { if (armed) scan(); });
+if (root.classList.contains('thiep-open')) arm();
+// A guest who turns reduced motion off mid-visit must not be left with hidden start states.
+reducedMotion.addEventListener('change', () => { if (!reducedMotion.matches && root.classList.contains('thiep-open')) arm(); });
 
-  scrollMomentsController = {
-    dispose() {
-      if (disposed) return;
-      disposed = true;
-      showAll();
-      stopListening();
-      reducedMotion.removeEventListener('change', syncMotionPreference);
-      rail.remove();
-      page.classList.remove('scroll-moments-ready', 'scroll-motion-reduced');
-      scrollMomentsController = undefined;
-    },
-  };
-  return scrollMomentsController;
+// ---- data-progress ----
+// An element with the attribute data-progress receives --progress (0 to 1): 0 while its top edge is under the reading line
+// (80% of the viewport height), 1 when its bottom edge has passed the line. data-progress="keep" holds the highest value, so
+// what the scroll has drawn stays drawn. Elements that follow each other in the page fill one after another without a gap.
+// Nothing runs with prefers-reduced-motion: reduce, so write the CSS with the fallback 1: var(--progress, 1).
+const tracked = [...document.querySelectorAll('[data-progress]')].map((element) => ({ element, value: -1 }));
+let trackFrame = 0;
+
+function track() {
+  trackFrame = 0;
+  if (reducedMotion.matches) return;
+  const line = window.innerHeight * 0.8;
+  const boxes = tracked.map(({ element }) => element.getBoundingClientRect());
+  tracked.forEach((item, i) => {
+    let value = boxes[i].height > 0 ? Math.min(1, Math.max(0, (line - boxes[i].top) / boxes[i].height)) : 0;
+    if (item.element.dataset.progress === 'keep') value = Math.max(value, item.value);
+    if (value === item.value) return;
+    item.value = value;
+    item.element.style.setProperty('--progress', value.toFixed(4));
+  });
+}
+function requestTrack() {
+  if (!trackFrame && !reducedMotion.matches && root.classList.contains('thiep-open')) trackFrame = requestAnimationFrame(track);
+}
+
+if (tracked.length) {
+  window.addEventListener('scroll', requestTrack, { passive: true });
+  window.addEventListener('resize', requestTrack, { passive: true });
+  document.addEventListener('thiep:shown', requestTrack);
+  if ('ResizeObserver' in window) {
+    const sizes = new ResizeObserver(requestTrack);
+    tracked.forEach(({ element }) => sizes.observe(element));
+  }
+  reducedMotion.addEventListener('change', () => {
+    tracked.forEach((item) => { item.value = -1; item.element.style.removeProperty('--progress'); });
+    requestTrack();
+  });
+  requestTrack();
 }

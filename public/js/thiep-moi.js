@@ -1,370 +1,249 @@
-import { initScrollMoments } from './scroll-moments.js';
-document.documentElement.classList.add('js');
+// thiep-moi.js: the page bootstrap and the cover state machine. Nothing else lives here.
+// Other modules never import this file. They listen to its events and read its classes.
+//
+// Events (dispatched on document):
+//   thiep:open   detail { music, via, replay }
+//                The guest's decision, dispatched in the same task as the tap (so music may start inside the gesture).
+//                via: 'open' (#open-btn or #open-seal), 'skip' (#skip-envelope or Escape), 'start' (the page started open).
+//                music is true only for via 'open' on the first opening; false on skip, on a replay and on a start without cover.
+//   thiep:shown  detail { via, replay }
+//                The page is visible now: the glare starts to clear, the cover starts to fade, or there is no cover.
+//                The reveal engine waits for it.
+// Classes on <html>: js (inline script), cover-pending (inline script, until the cover is up or the page starts open),
+//                    cover-on (the cover dialog is open), thiep-open (the page was shown at least once), modal-open (scroll lock),
+//                    thiep-arrive (a real opening runs its follow-through in the hero; with thiep-arrive-flat for the simple opening).
+// Classes on dialog#envelope: is-opening (from the tap to the end), is-3d (the full opening, set on the tap),
+//                    is-leaving (the cover cross-fades).
+// Storage: sessionStorage 'thiep-da-mo' = '1' after the guest opened or skipped the cover in this tab.
+
+const root = document.documentElement;
 const $ = (selector) => document.querySelector(selector);
-const envelope = $('#envelope');
+const cover = $('#envelope');
+const page = $('#invitation');
+const hint = $('#cover-hint');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let coverTimer;
-let revealTimer;
-let pushTimer;
+const shortScreen = window.matchMedia('(max-height: 479px)');
 
-function pushIntoPrint() {
-  const scene = envelope.querySelector('.envelope-scene');
-  const print = envelope.querySelector('.popup-card-front');
-  const card = print.getBoundingClientRect();
-  const box = scene.getBoundingClientRect();
-  if (!card.width || !box.width) return;
-  const centerX = card.left + card.width / 2;
-  const centerY = card.top + card.height / 2;
-  const scale = Math.min((window.innerWidth * 0.78) / card.width, (window.innerHeight * 0.64) / card.height, 3.2);
-  scene.style.setProperty('--push-ox', `${(centerX - box.left).toFixed(1)}px`);
-  scene.style.setProperty('--push-oy', `${(centerY - box.top).toFixed(1)}px`);
-  scene.style.setProperty('--push-x', `${(window.innerWidth / 2 - centerX).toFixed(1)}px`);
-  scene.style.setProperty('--push-y', `${(window.innerHeight * 0.47 - centerY).toFixed(1)}px`);
-  scene.style.setProperty('--push-s', scale.toFixed(3));
-  envelope.classList.add('is-pushing');
+// ---- Opening timing, in milliseconds after the tap. css/opening-album.css holds the same numbers: change both together. ----
+const TIMING = Object.freeze({
+  press: 120,            // the medallion presses (scale 1 to .97)
+  lift: 520,             // the medallion rises to the lintel
+  shown: 1150,           // full opening: the glare starts to clear and the page is visible under it
+  done: 2600,            // full opening: the view is through the door and the leaves have faded (CSS, 2300 to 2560); the dialog closes, the page scrolls
+  flatShown: 1000,       // simple opening: the glare starts to clear
+  flatLeave: 1700,       // simple opening: the cover starts its cross-fade (ends 200 ms later)
+  settle: 4400,          // the last follow-through in the hero has ended
+  fade: 200,             // cross-fade of the cover: end of the simple opening, skip, reduced motion
+  secondTap: 600,        // a second tap on the door this long after the first ends the opening at once
+  readableBy: 3200,      // limit: the page is readable and scrolls this long after the tap
+  followThroughBy: 4400, // limit: the last follow-through ends
+  skipBy: 300,           // limit: skip shows the page within this time
+});
+const HINT_IDLE = 'Chạm vào chữ Song Hỷ để mở cửa. Thiệp có nhạc nền.';
+const HINT_OPENING = 'Kính mời quý khách.';
+const STORAGE_OPENED = 'thiep-da-mo';
+
+// 'closed' (cover up, waiting), 'opening', 'leaving', 'open' (no cover).
+let state = 'open';
+let isReplay = false;
+let via = 'start';
+let timers = [];
+let arriveTimer = 0;
+let tappedAt = 0;
+let slowFrames = false;
+let pageShown = false;
+
+const later = (run, delay) => { timers.push(window.setTimeout(run, delay)); };
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const announce = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
+
+function wasOpened() {
+  try { return sessionStorage.getItem(STORAGE_OPENED) === '1'; } catch { return false; }
 }
-
-function beginPush() {
-  if (!opening) return;
-  pushIntoPrint();
-  revealTimer = window.setTimeout(() => {
-    envelope.classList.add('is-lifting');
-    revealInvitation();
-    clearTimeout(coverTimer);
-    coverTimer = window.setTimeout(finishOpening, 800);
-  }, 1350);
+function rememberOpened() {
+  try { sessionStorage.setItem(STORAGE_OPENED, '1'); } catch { /* A private tab shows the cover again. */ }
 }
-
-function resetOpeningClasses() {
-  clearTimeout(pushTimer);
-  envelope.classList.remove('is-opening', 'is-pushing', 'is-lifting');
-}
-let opening = false;
-
-// Replays the landing of the hero portrait and the developing names.
-function revealInvitation() {
-  const root = document.documentElement;
-  root.classList.remove('invite-revealed');
-  void root.offsetWidth;
-  root.classList.add('invite-revealed');
-}
-
 function syncScrollLock() {
-  document.body.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
+  root.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
 }
 
-function finishOpening() {
-  clearTimeout(coverTimer);
-  clearTimeout(revealTimer);
-  if (!opening && envelope.open && !reducedMotion.matches) revealInvitation();
-  if (envelope.open) envelope.close();
-  resetOpeningClasses();
-  opening = false;
-  $('#open-btn').disabled = false;
-  $('#open-seal').disabled = false;
-  syncScrollLock();
-  $('#invitation').focus({ preventScroll: true });
+// The full opening needs 3D transforms and a device that can move four large layers. A phone in landscape
+// has its own layout (the door on the left), which the simple opening serves.
+function canSwing() {
+  if (!window.CSS || !CSS.supports('transform-style', 'preserve-3d')) return false;
+  if (shortScreen.matches || slowFrames) return false;
+  if (navigator.deviceMemory && navigator.deviceMemory <= 2) return false;
+  return true;
 }
-
-function showEnvelope() {
-  clearTimeout(coverTimer);
-  clearTimeout(revealTimer);
-  opening = false;
-  resetOpeningClasses();
-  $('#open-btn').disabled = false;
-  $('#open-seal').disabled = false;
-  $('#cover-hint').textContent = 'Chạm để mở một niềm vui.';
-  if (!envelope.open) envelope.showModal();
-  syncScrollLock();
-}
-
-function openEnvelope() {
-  if (opening) return;
-  startInvitationMusic();
-  if (reducedMotion.matches) {
-    finishOpening();
-    return;
-  }
-  opening = true;
-  $('#open-btn').disabled = true;
-  $('#open-seal').disabled = true;
-  $('#cover-hint').textContent = 'Dành cho ngày mình chung đôi.';
-  envelope.classList.add('is-opening');
-  // Beats after the prints have risen (see opening-album.css): a short breath,
-  // a camera push into the front print, then the sheet is lifted away.
-  const front = envelope.querySelector('.popup-card-front');
-  const afterRise = (event) => {
-    if (event.animationName !== 'card-rise') return;
-    front.removeEventListener('animationend', afterRise);
-    clearTimeout(pushTimer);
-    pushTimer = window.setTimeout(beginPush, 260);
+// A device with four cores or fewer is measured on the idle cover: 12 frames, average gap above 24 ms means slow.
+function probeFrames() {
+  if (!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) return;
+  let count = 0;
+  let first = 0;
+  const step = (now) => {
+    if (state !== 'closed') return;
+    if (!first) first = now;
+    count += 1;
+    if (count <= 12) { requestAnimationFrame(step); return; }
+    slowFrames = (now - first) / 12 > 24;
   };
-  front.addEventListener('animationend', afterRise);
-  // If animation events never arrive, keep the same beats on a clock.
-  pushTimer = window.setTimeout(() => { front.removeEventListener('animationend', afterRise); beginPush(); }, 4500);
-  // One sequence, with a finite fallback if anything is interrupted.
-  coverTimer = window.setTimeout(finishOpening, 7500);
+  requestAnimationFrame(step);
 }
 
-$('#open-btn').addEventListener('click', openEnvelope);
-$('#open-seal').addEventListener('click', openEnvelope);
-$('#skip-envelope').addEventListener('click', () => { startInvitationMusic(); finishOpening(); });
-$('#replay-btn').addEventListener('click', showEnvelope);
-envelope.addEventListener('cancel', (event) => { event.preventDefault(); finishOpening(); });
-envelope.addEventListener('close', () => { clearTimeout(coverTimer); syncScrollLock(); });
-reducedMotion.addEventListener('change', () => { if (reducedMotion.matches && opening) finishOpening(); });
-showEnvelope();
-
-const targetDate = new Date('2027-01-03T17:00:00+07:00').getTime();
-function updateCountdown() {
-  const remaining = Math.max(0, targetDate - Date.now());
-  const values = [Math.floor(remaining / 86400000), Math.floor(remaining / 3600000) % 24, Math.floor(remaining / 60000) % 60, Math.floor(remaining / 1000) % 60];
-  ['#cd-days', '#cd-hours', '#cd-mins', '#cd-secs'].forEach((id, index) => { $(id).textContent = String(values[index]).padStart(2, '0'); });
+function stopArrival() {
+  window.clearTimeout(arriveTimer);
+  root.classList.remove('thiep-arrive', 'thiep-arrive-flat');
 }
-updateCountdown();
-let countdownTimer = window.setInterval(updateCountdown, 1000);
-document.addEventListener('visibilitychange', () => {
-  clearInterval(countdownTimer);
-  if (!document.hidden) { updateCountdown(); countdownTimer = window.setInterval(updateCountdown, 1000); }
-});
+// The follow-through in the hero: the picture clears, the name board swings in (phones) or the two leaves unfold
+// (desktop), the gold arrives. Only after a real opening. The times are in css/thiep-moi.css and css/portrait-depth.css.
+function startArrival(full) {
+  stopArrival();
+  root.classList.toggle('thiep-arrive-flat', !full);
+  root.classList.add('thiep-arrive');
+  arriveTimer = window.setTimeout(stopArrival, TIMING.settle - (full ? TIMING.shown : TIMING.flatShown));
+}
 
-const storageKey = 'tien-anh-thanh-thu-invitation-v2';
-const form = $('#rsvp-form');
-let savedState = { rsvp: null, wishes: [] };
-try {
-  const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
-  if (stored && typeof stored === 'object') {
-    if (stored.rsvp && typeof stored.rsvp.name === 'string') savedState.rsvp = stored.rsvp;
-    if (Array.isArray(stored.wishes)) savedState.wishes = stored.wishes.filter((wish) => typeof wish?.name === 'string' && typeof wish?.text === 'string').slice(0, 20).map((wish) => ({ name: wish.name.slice(0, 100), text: wish.text.slice(0, 1000) }));
+function showPage() {
+  if (pageShown) return;
+  pageShown = true;
+  root.classList.remove('cover-pending');
+  root.classList.add('thiep-open');
+  announce('thiep:shown', { via, replay: isReplay });
+}
+
+function showCover() {
+  clearTimers();
+  stopArrival();
+  state = 'closed';
+  pageShown = false;
+  cover.classList.remove('is-opening', 'is-3d', 'is-leaving');
+  hint.textContent = HINT_IDLE;
+  // The doors open onto the top of the page.
+  window.scrollTo(0, 0);
+  // A classic scrollbar leaves when the page is locked. The page keeps its width (css/opening-album.css reads
+  // --scrollbar-w), so nothing shifts when the scrollbar returns at the hand-over.
+  if (!root.classList.contains('modal-open')) root.style.setProperty('--scrollbar-w', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
+  if (!cover.open) cover.showModal();
+  root.classList.add('cover-on');
+  root.classList.remove('cover-pending');
+  syncScrollLock();
+  probeFrames();
+}
+
+// The cover cross-fades and the page shows under it.
+function leave() {
+  if (state === 'leaving' || state === 'open') return;
+  clearTimers();
+  state = 'leaving';
+  cover.classList.add('is-leaving');
+  showPage();
+  later(finish, TIMING.fade);
+}
+
+function finish() {
+  clearTimers();
+  const wasUp = state !== 'open';
+  state = 'open';
+  if (cover.open) cover.close();
+  cover.classList.remove('is-opening', 'is-3d', 'is-leaving');
+  root.classList.remove('cover-on', 'cover-pending');
+  syncScrollLock();
+  // After the first opening the guest starts at the top of the card. After a replay the focus returns to #replay-btn
+  // (set here: Safari does not focus a button on a mouse click, so the dialog cannot return the focus by itself).
+  if (wasUp) ((isReplay && $('#replay-btn')) || page).focus({ preventScroll: true });
+}
+
+// #open-btn and #open-seal: the explicit opening. Only this path may start the music.
+function openCover() {
+  if (state === 'opening' && performance.now() - tappedAt >= TIMING.secondTap) { leave(); return; }
+  if (state !== 'closed') return;
+  state = 'opening';
+  via = 'open';
+  tappedAt = performance.now();
+  rememberOpened();
+  announce('thiep:open', { music: !isReplay, via, replay: isReplay });
+  hint.textContent = HINT_OPENING;
+  if (reducedMotion.matches) { leave(); return; }
+  // The glare hides a late decode of the photograph.
+  const photograph = $('.hero-portrait img');
+  if (photograph && photograph.decode) photograph.decode().catch(() => {});
+  const full = canSwing();
+  cover.classList.toggle('is-3d', full);
+  cover.classList.add('is-opening');
+  later(() => { startArrival(full); showPage(); }, full ? TIMING.shown : TIMING.flatShown);
+  later(full ? finish : leave, full ? TIMING.done : TIMING.flatLeave);
+}
+
+// #skip-envelope and Escape: the page shows within TIMING.skipBy and no music starts.
+function skipCover() {
+  if (state === 'closed') {
+    via = 'skip';
+    rememberOpened();
+    announce('thiep:open', { music: false, via, replay: isReplay });
   }
-} catch { /* A private browser can still use the form during this visit. */ }
+  leave();
+}
 
-function renderLocalWishes() {
-  document.querySelectorAll('.local-wish').forEach((item) => item.remove());
-  const fragment = document.createDocumentFragment();
-  savedState.wishes.forEach((wish) => {
-    const block = document.createElement('blockquote');
-    block.className = 'local-wish';
-    const text = document.createElement('p');
-    const author = document.createElement('cite');
-    text.textContent = wish.text;
-    author.textContent = wish.name;
-    block.append(text, author);
-    fragment.appendChild(block);
+function replayCover() {
+  isReplay = true;
+  showCover();
+}
+
+// Desktop: the light on the dome of the medallion follows the pointer by a few pixels, as gilded metal does
+// (css/opening-album.css reads --gloss-shift and --gloss-lift on .door-seal-gloss::after).
+function followPointer() {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let frame = 0;
+  let shift = 0;
+  let lift = 0;
+  cover.addEventListener('pointermove', (event) => {
+    if (state !== 'closed' || reducedMotion.matches) return;
+    shift = (event.clientX / window.innerWidth - 0.5) * 28;
+    lift = (event.clientY / window.innerHeight - 0.5) * 16;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      cover.style.setProperty('--gloss-shift', `${shift.toFixed(1)}px`);
+      cover.style.setProperty('--gloss-lift', `${lift.toFixed(1)}px`);
+    });
+  }, { passive: true });
+}
+
+const canCover = Boolean(cover && page && hint && typeof cover.showModal === 'function');
+if (canCover) {
+  $('#open-btn')?.addEventListener('click', openCover);
+  $('#open-seal')?.addEventListener('click', openCover);
+  $('#skip-envelope')?.addEventListener('click', skipCover);
+  $('#replay-btn')?.addEventListener('click', replayCover);
+  cover.addEventListener('cancel', (event) => { event.preventDefault(); skipCover(); });
+  // The dialog can close by another path (Escape pressed twice): bring the state in line.
+  cover.addEventListener('close', () => {
+    if (state === 'open') { syncScrollLock(); return; }
+    showPage();
+    finish();
   });
-  $('#wish-list').prepend(fragment);
-}
-
-function syncAttendance() {
-  $('#guest-count').disabled = $('#guest-attendance').value === 'no';
-}
-if (savedState.rsvp) {
-  $('#guest-name').value = savedState.rsvp.name.slice(0, 100);
-  $('#guest-attendance').value = savedState.rsvp.attendance === 'no' ? 'no' : 'yes';
-  $('#guest-count').value = ['1', '2', '3', '4', '5'].includes(String(savedState.rsvp.count)) ? String(savedState.rsvp.count) : '1';
-}
-syncAttendance();
-renderLocalWishes();
-$('#guest-attendance').addEventListener('change', syncAttendance);
-$('#guest-name').addEventListener('input', () => $('#guest-name').setCustomValidity(''));
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const name = $('#guest-name').value.trim();
-  if (!name) {
-    $('#guest-name').setCustomValidity('Bạn hãy điền tên để chúng mình biết nhé.');
-    $('#guest-name').reportValidity();
-    return;
-  }
-  const wish = $('#guest-wish').value.trim();
-  savedState.rsvp = { name, attendance: $('#guest-attendance').value, count: $('#guest-count').value };
-  if (wish && !savedState.wishes.some((item) => item.name === name && item.text === wish)) savedState.wishes.unshift({ name, text: wish });
-  savedState.wishes = savedState.wishes.slice(0, 20);
-  let persisted = true;
-  try { localStorage.setItem(storageKey, JSON.stringify(savedState)); } catch { persisted = false; }
-  renderLocalWishes();
-  $('#guest-wish').value = '';
-  const status = $('#rsvp-done');
-  status.hidden = false;
-  status.textContent = persisted ? `Cảm ơn ${name}! Đã lưu xác nhận trên thiết bị này${wish ? ' và thêm lời chúc vào lưu bút' : ''}.` : `Cảm ơn ${name}! Trình duyệt chưa cho phép lưu. Thông tin chỉ được giữ trong lần xem này.`;
-});
-
-const giftDialog = $('#gift-modal');
-$('#open-gift').addEventListener('click', () => { giftDialog.showModal(); syncScrollLock(); });
-$('#gift-close').addEventListener('click', () => giftDialog.close());
-giftDialog.addEventListener('close', syncScrollLock);
-giftDialog.addEventListener('click', (event) => {
-  const rect = giftDialog.getBoundingClientRect();
-  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) giftDialog.close();
-});
-
-// A single official YouTube player supplies I Do as background music.
-const musicButton = $('#music-btn');
-const musicPanel = $('#music-panel');
-const musicStatus = $('#music-status');
-let musicPlayer;
-let musicReady = false;
-let musicWanted = false;
-let musicStarted = false;
-let musicLoading;
-let musicLoadFailed = false;
-let musicAttempt = 0;
-
-function updateMusicButton(playing = false) {
-  musicButton.classList.toggle('is-playing', playing);
-  musicButton.setAttribute('aria-pressed', String(musicWanted));
-  musicButton.setAttribute('aria-label', musicWanted ? 'Tắt nhạc nền I Do' : 'Bật nhạc nền I Do');
-  musicButton.title = musicWanted ? 'Tắt nhạc I Do' : 'Bật nhạc I Do';
-}
-
-function loadMusic() {
-  if (musicLoadFailed) {
-    musicPlayer?.destroy?.();
-    musicPlayer = undefined;
-    musicReady = false;
-    musicLoading = undefined;
-    musicLoadFailed = false;
-    document.querySelector('script[data-invite-music-failed]')?.remove();
-  }
-  if (musicLoading) return musicLoading;
-  musicLoading = new Promise((resolve, reject) => {
-    let settled = false;
-    const timeout = setTimeout(() => {
-      if (!settled) { musicLoadFailed = true; settled = true; reject(new Error('Music unavailable')); }
-    }, 15000);
-    function createPlayer() {
-      if (musicPlayer || !window.YT?.Player) return;
-      musicPlayer = new window.YT.Player('yt-player-host', {
-        width: 288,
-        height: 200,
-        videoId: '7o5XAg_EeLw',
-        playerVars: {
-          playsinline: 1,
-          controls: 1,
-          rel: 0,
-          loop: 1,
-          playlist: '7o5XAg_EeLw',
-          origin: window.location.origin,
-        },
-        events: {
-          onReady: () => {
-            clearTimeout(timeout);
-            musicReady = true;
-            musicPlayer.setVolume(42);
-            if (musicWanted) musicPlayer.playVideo();
-            if (!settled) { settled = true; resolve(musicPlayer); }
-          },
-          onStateChange: (event) => {
-            if (event.data === window.YT.PlayerState.PLAYING) {
-              if (!musicWanted) { musicPlayer.pauseVideo(); return; }
-              musicButton.removeAttribute('aria-busy');
-              updateMusicButton(true);
-              musicStatus.textContent = 'Đang phát I Do, 911 và Đức Phúc.';
-            } else if (event.data === window.YT.PlayerState.PAUSED) {
-              musicWanted = false;
-              musicButton.removeAttribute('aria-busy');
-              updateMusicButton(false);
-              musicStatus.textContent = 'Nhạc nền đã tắt. Chạm nút nhạc để nghe tiếp.';
-            }
-          },
-          onAutoplayBlocked: () => {
-            musicButton.removeAttribute('aria-busy');
-            musicStatus.textContent = 'Chạm nút phát bên dưới để nghe I Do.';
-            showMusicPanel();
-          },
-          onError: () => {
-            musicLoadFailed = true;
-            clearTimeout(timeout);
-            musicReady = false;
-            musicWanted = false;
-            musicButton.removeAttribute('aria-busy');
-            updateMusicButton(false);
-            musicStatus.textContent = 'Chưa phát được nhạc. Bạn có thể thử lại hoặc nghe I Do trên YouTube.';
-            if (!settled) { settled = true; reject(new Error('Music unavailable')); }
-          },
-        },
-      });
-    }
-    if (window.YT?.Player) { createPlayer(); return; }
-    const previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { previous?.(); createPlayer(); };
-    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-      const script = document.createElement('script');
-      script.src = 'https://www.youtube.com/iframe_api';
-      script.onerror = () => { musicLoadFailed = true; script.setAttribute('data-invite-music-failed', ''); clearTimeout(timeout); if (!settled) { settled = true; reject(new Error('Music unavailable')); } };
-      document.head.appendChild(script);
-    }
+  reducedMotion.addEventListener('change', () => {
+    if (!reducedMotion.matches) return;
+    stopArrival();
+    if (state === 'opening') leave();
   });
-  return musicLoading;
+  followPointer();
 }
 
-async function playMusic() {
-  musicWanted = true;
-  const attempt = ++musicAttempt;
-  updateMusicButton();
-  musicButton.setAttribute('aria-busy', 'true');
-  musicStatus.textContent = 'Đang mở nhạc I Do…';
-  // Keep this call synchronous with the tap whenever the player is ready.
-  if (musicReady) musicPlayer.playVideo();
-  try {
-    await loadMusic();
-    if (!musicWanted || attempt !== musicAttempt) return;
-    musicPlayer.playVideo();
-    window.setTimeout(() => {
-      if (musicWanted && attempt === musicAttempt && musicPlayer.getPlayerState?.() !== window.YT.PlayerState.PLAYING) {
-        musicButton.removeAttribute('aria-busy');
-        musicStatus.textContent = 'Chạm nút phát trong trình phát để bắt đầu I Do.';
-        showMusicPanel();
-      }
-    }, 6000);
-  } catch {
-    if (attempt !== musicAttempt) return;
-    musicWanted = false;
-    musicButton.removeAttribute('aria-busy');
-    updateMusicButton();
-    musicStatus.textContent = 'Chưa tải được nhạc. Bạn có thể nghe I Do trên YouTube hoặc thử lại.';
-    showMusicPanel();
-  }
+// Start. The page starts open (no cover, no music, focus not moved) when the URL has a hash,
+// when the guest already opened or skipped the cover in this tab, or when the cover cannot run. It also stays open when
+// html.cover-pending is gone: this file arrived after the 3 s limit of the inline script, and the guest is already reading.
+const startsOpen = !canCover || !root.classList.contains('cover-pending') || window.location.hash.length > 1 || wasOpened();
+if (startsOpen) {
+  root.classList.remove('cover-pending');
+  root.classList.add('thiep-open');
+  // Wait until every module has run, so each listener is in place.
+  const tell = () => {
+    announce('thiep:open', { music: false, via: 'start', replay: false });
+    announce('thiep:shown', { via: 'start', replay: false });
+  };
+  if (document.readyState === 'complete') window.setTimeout(tell, 0);
+  else document.addEventListener('DOMContentLoaded', tell, { once: true });
+} else {
+  showCover();
 }
-
-function pauseMusic() {
-  musicWanted = false;
-  musicAttempt++;
-  musicButton.removeAttribute('aria-busy');
-  if (musicReady) musicPlayer.pauseVideo();
-  updateMusicButton();
-  musicStatus.textContent = 'Nhạc nền đã tắt. Chạm nút nhạc để nghe tiếp.';
-}
-
-function startInvitationMusic() {
-  if (musicStarted) return;
-  musicStarted = true;
-  playMusic();
-}
-
-function showMusicPanel() {
-  musicPanel.classList.add('is-expanded');
-  musicPanel.removeAttribute('aria-hidden');
-  musicPanel.inert = false;
-  $('#music-info').setAttribute('aria-expanded', 'true');
-}
-function hideMusicPanel() {
-  musicPanel.classList.remove('is-expanded');
-  musicPanel.setAttribute('aria-hidden', 'true');
-  musicPanel.inert = true;
-  $('#music-info').setAttribute('aria-expanded', 'false');
-}
-
-musicButton.addEventListener('click', () => {
-  musicStarted = true;
-  if (musicWanted) pauseMusic(); else playMusic();
-});
-$('#music-info').addEventListener('click', () => {
-  if (musicPanel.classList.contains('is-expanded')) hideMusicPanel();
-  else { showMusicPanel(); loadMusic().catch(() => {}); }
-});
-$('#music-close').addEventListener('click', () => { hideMusicPanel(); $('#music-info').focus({ preventScroll: true }); });
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && musicPanel.classList.contains('is-expanded')) hideMusicPanel(); });
-// Prepare the API while the guest reads the cover; playback always waits for a tap.
-loadMusic().catch(() => {});
-
-initScrollMoments();

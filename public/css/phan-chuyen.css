@@ -1,0 +1,59 @@
+/* phan-chuyen.css: the story (section "story"): the heading, the honest note, four chapters as native <details>,
+ * and the twin red thread ("tơ hồng") that ties them.
+ *
+ * The thread: two strands start apart (.tho-dau), meet at the first ring and twist together down to the seal (.tho-trien).
+ * Each chapter carries the piece from its own ring to the next ring (details::before), so the thread follows a chapter that
+ * opens or closes. The tile repeats with "round": a whole number of twists always stands between two rings.
+ * Motion: js/scroll-moments.js writes --progress (0 to 1) on every [data-progress] element; the pieces join end to end, so
+ * the thread is drawn by the scroll. Where the script does not run, --progress is absent and the fallback 1 shows all of it.
+ * The words never move. */
+.story-section { --tho-w: 32px; --tho-pad: 52px; --nut-y: 34px; --nut: 15px; --trien: 36px; }
+.story-intro { max-width: 34rem; }
+.story-intro h2 br { display: inline; }
+.story-section .story-note { margin-top: var(--space-md); text-wrap: balance; }
+
+.story-chapters { position: relative; margin-top: var(--space-lg); max-width: 44rem; padding-left: var(--tho-pad); }
+
+/* The two loose ends */
+.tho-dau { display: block; width: var(--tho-w); height: 64px; margin-left: calc(var(--tho-pad) * -1); margin-bottom: calc(var(--nut-y) * -1); background: var(--to-hong-dau) center / 100% 100% no-repeat; }
+/* The twisted piece of each chapter, from its ring to the next one */
+.story-chapters > details { position: relative; border-bottom: 1px solid var(--g-line-soft); }
+.story-chapters > details:last-of-type { border-bottom-color: var(--anh-nang-0); }
+.story-chapters > details::before { content: ""; position: absolute; left: calc(var(--tho-pad) * -1); top: var(--nut-y); width: var(--tho-w); height: 100%; background: var(--to-hong) 0 0 / var(--tho-w) 96px no-repeat round; pointer-events: none; }
+.tho-dau, .story-chapters > details::before { clip-path: inset(0 0 calc((1 - var(--progress, 1)) * 100%) 0); }
+
+/* A chapter row: 68 px, the whole row is the target */
+.story-chapters summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 68px; padding-block: var(--space-sm); list-style: none; font-family: var(--font-display); font-weight: 600; font-size: var(--text-chapter); line-height: 1.2; color: var(--muc); cursor: pointer; }
+.story-chapters summary::-webkit-details-marker { display: none; }
+.story-chapters details[open] > summary { color: var(--son); }
+
+/* The ring: hollow until the thread arrives, then red */
+.story-chapters summary::before, .story-chapters summary::after { content: ""; position: absolute; z-index: 1; left: calc((var(--tho-w) - var(--nut)) / 2 - var(--tho-pad)); top: calc(var(--nut-y) - var(--nut) / 2); width: var(--nut); height: var(--nut); border-radius: var(--radius-round); }
+.story-chapters summary::before { background: var(--giay-do); box-shadow: inset 0 0 0 2px var(--son-tuoi); }
+.story-chapters summary::after { background: var(--son-tuoi); opacity: clamp(0, var(--progress, 1) * 1000, 1); transition: opacity var(--dur-hover) var(--ease-out); }
+
+/* The sign at the end of the row: a plus while closed, a minus while open */
+.chuong-dau { position: relative; flex: none; width: 16px; height: 16px; margin-right: var(--space-2xs); color: var(--g-line); }
+.chuong-dau::before, .chuong-dau::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: currentColor; }
+.chuong-dau::after { transform: rotate(90deg); transition: transform var(--dur-short) var(--ease-out); }
+details[open] > summary .chuong-dau::after { transform: none; }
+
+.chuong-loi { max-width: 36ch; padding-bottom: var(--space-lg); color: var(--muc-nhat); }
+
+/* The seal closes the thread. It stamps when the thread reaches it (--progress leaves 0). */
+.tho-trien { --size: var(--trien); --den: clamp(0, var(--progress, 1) * 1000, 1); position: relative; z-index: 1; margin-left: calc((var(--tho-w) - var(--trien)) / 2 - var(--tho-pad)); margin-top: calc(var(--nut-y) - var(--space-2xs)); opacity: var(--den); transform: scale(calc(1.08 - 0.08 * var(--den))); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+
+@media (hover: hover) {
+  .story-chapters summary:hover { color: var(--son); }
+  .story-chapters summary:hover .chuong-dau { color: var(--son); }
+}
+
+/* From 900 px: one column on the centre axis: the heading and the note, then the thread with its chapters. */
+@media (min-width: 56.25rem) {
+  .story-section { --tho-pad: 72px; --nut-y: 44px; --nut: 17px; --trien: 44px; }
+  .story-intro { max-width: none; text-align: center; }
+  .story-intro .story-note { margin-inline: auto; }
+  .story-chapters { margin: var(--space-xl) auto 0; }
+  .story-chapters summary { min-height: 88px; padding-block: var(--space-md); font-size: var(--text-place); }
+  .chuong-loi { max-width: 46ch; padding-bottom: var(--space-xl); }
+}

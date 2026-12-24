@@ -1,0 +1,221 @@
+/* phan-le.css: the invitation sheet (#families), the date band with the calendar leaf, the celebration (#celebration).
+ * Built from the primitives of thiep-moi.css (.lacquer, .lacquer-deep, .paper, .paper-light, .band, .frame, .moulding, .cast,
+ * .carved, .written, .role, .fact, .note, .btn-gold, .link, .rule-flower, .coin, .hy) and the verbs of scroll-moments.css.
+ * Local primitives (this file): .bang-doi (the couplet board), .to-lich (the tear-off calendar block), .countdown,
+ * .event-timeline (rows on phones, a four-leaf door set from 900 px).
+ * Text on paper never animates: on the sheet only the Song Hỷ print takes a verb (stamp). */
+
+/* =====================================================================================================
+ * 1. THE INVITATION SHEET (#families)
+ * Phones: the red field is a thin margin and the sheet takes the width. The frame keeps its 20 px border; the row of
+ * the two names reaches 12 px into the clear band of that border, so each name has the most room.
+ * On phones the two names stack on the centre axis with the coin between them (finish review F1, director's decision).
+ * From 600 px the pair is a grid of two equal columns with the coin between them: the coin stands on the centre axis of the sheet,
+ * each name is centred in its half, on one line (--text-name-sheet is computed from the longer name: see css/tokens.css).
+ * If the browser enlarges the text, a name breaks into two lines in its own column; it never runs under the coin.
+ * ===================================================================================================== */
+.le-thiep { padding-block: var(--section-gap-s); padding-inline: var(--space-2xs); }
+.le-thiep-row { display: grid; grid-template-columns: minmax(0, 40rem); justify-content: center; }
+.bang-doi { display: none; }
+
+.thiep-hong { padding: var(--space-2xs); text-align: center; box-shadow: inset 0 1px 0 var(--giay-sang), var(--shadow-sheet); }
+.thiep-khung { padding: var(--space-md) 0 var(--space-lg); }
+.thiep-hong p { max-width: none; margin-inline: auto; }
+.thiep-hy { --size: 84px; margin-inline: auto; }
+
+/* The two inscriptions: carved capitals on one line. The indent equals the tracking, so the letters stand on the axis. */
+.thiep-hong .thiep-bao-tin { margin-top: var(--space-md); font-size: var(--text-carved-sheet); letter-spacing: var(--track-carved); text-indent: var(--track-carved); white-space: nowrap; }
+.thiep-hong .thiep-kinh-moi { font-size: var(--text-carved-sheet-s); letter-spacing: var(--track-carved); text-indent: var(--track-carved); white-space: nowrap; }
+.thiep-le { margin-top: var(--space-xs); font-family: var(--font-display); font-weight: 600; font-size: var(--text-written); line-height: 1.35; color: var(--muc); }
+.thiep-le span { display: block; }
+
+/* The pair */
+.thiep-doi { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: var(--space-2xs); align-items: start; margin: var(--space-lg) calc(var(--space-sm) * -1) 0; }
+.thiep-ten { font-size: var(--text-name-sheet); line-height: 1.3; text-wrap: balance; }
+.thiep-coin { --size: 24px; margin-top: calc((var(--text-name-sheet) * 1.3 - var(--size)) / 2); }
+.thiep-nguoi .role { line-height: 1.45; }
+.thiep-nguoi .thiep-vai { margin-top: var(--space-2xs); font-weight: 500; color: var(--muc); }
+.thiep-que { display: block; }
+
+.thiep-hoa { margin-block: var(--space-lg) var(--space-md); }
+.thiep-loi { margin-top: var(--space-sm); padding-inline: var(--space-2xs); font-size: var(--text-md); line-height: var(--leading-body); text-wrap: balance; }
+.thiep-hong .thiep-loi { max-width: 31ch; }
+
+/* The hour, the day, the lunar day, the place: four lines, none under 18 px. */
+.thiep-luc { margin-top: var(--space-lg); font-family: var(--font-display); font-weight: 600; font-size: var(--text-written); line-height: 1.5; color: var(--muc); }
+.thiep-luc time, .thiep-luc span { display: block; }
+.thiep-luc time { color: var(--son); }
+.thiep-luc .thiep-am { margin-block: var(--space-3xs); font-style: italic; font-weight: 500; font-size: var(--text-caption); color: var(--muc-nhat); }
+.thiep-luc + .thiep-loi { margin-top: var(--space-lg); }
+.thiep-don { margin-top: var(--space-md); }
+
+/* On phones (under 600 px) the two names stack and the coin stands between them, so an older guest reads each name at 32 px. */
+@media (max-width: 37.49rem) {
+  .thiep-doi { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-sm); justify-items: center; margin-inline: 0; }
+  .thiep-coin { --size: 28px; margin-top: 0; }
+  .thiep-que { display: inline; }
+}
+@media (min-width: 30rem) {
+  .thiep-que { display: inline; }
+}
+@media (min-width: 37.5rem) {
+  .thiep-khung { padding: var(--space-lg) var(--space-lg) var(--space-xl); }
+  .thiep-hy { --size: 96px; }
+  .thiep-le span { display: inline; }
+  .thiep-doi { column-gap: var(--space-xs); margin-inline: 0; }
+  .thiep-coin { --size: 28px; }
+  .thiep-hong .thiep-loi { max-width: 44ch; }
+}
+
+/* From 900 px: a couplet board on each side of the sheet. One syllable on each line, as on the pillars of the cover. */
+@media (min-width: 56.25rem) {
+  .le-thiep { padding-inline: var(--gutter); }
+  .le-thiep-row { --board-w: clamp(104px, 10vw, 132px); grid-template-columns: var(--board-w) minmax(0, 880px) var(--board-w); column-gap: var(--space-lg); align-items: center; }
+  .bang-doi { grid-row: 1; }
+  .bang-doi-truoc { grid-column: 1; }
+  .thiep-hong { grid-column: 2; grid-row: 1; }
+  .bang-doi-sau { grid-column: 3; }
+  /* The boards hang at the middle of the window while the guest reads down the sheet. */
+  .bang-doi { display: block; position: sticky; top: max(var(--header-h) + var(--space-lg), 50vh - 9em); align-self: start; padding: var(--space-lg) var(--space-2xs); font-size: calc(var(--board-w) * 0.17); line-height: 1.9; letter-spacing: var(--track-carved); text-align: center; }
+  .bang-doi span { display: block; text-indent: var(--track-carved); }
+  .thiep-hong { padding: var(--space-sm); }
+  .thiep-khung { padding: var(--space-xl) var(--space-lg) calc(var(--space-xl) + var(--space-xs)); }
+  .thiep-hy { --size: 104px; }
+  .thiep-hong .thiep-bao-tin { margin-top: var(--space-lg); }
+  .thiep-le { font-size: var(--text-chapter); }
+  .thiep-nguoi .role { font-size: var(--text-btn); }
+  .thiep-doi { margin-top: var(--space-xl); }
+  .thiep-coin { --size: clamp(28px, 3.4vw, 40px); }
+  .thiep-hoa { margin-block: var(--space-xl) var(--space-lg); }
+  .thiep-hong .thiep-loi { max-width: 46ch; }
+  .thiep-luc { font-size: var(--text-title); }
+  .thiep-luc .thiep-am { font-size: var(--text-written); }
+}
+
+/* =====================================================================================================
+ * 2. THE DATE: the tear-off calendar block on the deep lacquer band
+ * .to-lich is the block: a red head strip with the month, a perforation, today's leaf. Under it lies the edge of the
+ * leaves to come; two rings hold the block. Yesterday's leaf (.to-lich-cu, data-verb="leaf") lies over today's leaf,
+ * below the perforation, and tears away once. With reduced motion or with scripting off it is never visible.
+ * ===================================================================================================== */
+.ngay-lanh-layout { display: grid; justify-items: center; row-gap: var(--space-xl); text-align: center; }
+.ngay-lanh-title { font-style: italic; }
+.ngay-lanh-title span { white-space: nowrap; }
+
+.to-lich { --strip-h: 48px; --ring-a: 30%; --ring-b: 70%; position: relative; text-align: center; width: min(100%, 18.75rem); margin-top: var(--space-xs); }
+.to-lich::before { content: ""; position: absolute; inset: 10px 3px -8px; background: var(--giay-cu); box-shadow: inset 0 -1px 0 var(--vang-tram-35), inset 0 -3px 0 var(--giay-cu), inset 0 -4px 0 var(--vang-tram-35), inset 0 -6px 0 var(--giay-cu), inset 0 -7px 0 var(--vang-tram-35), var(--shadow-sheet); }
+.to-lich::after {
+  content: ""; position: absolute; z-index: 2; inset: -10px 0 auto; height: 24px; pointer-events: none;
+  background:
+    radial-gradient(closest-side, var(--anh-nang-0) 56%, var(--vang-quy) 62%, var(--vang-sang) 80%, var(--vang-quy) 92%, var(--anh-nang-0) 98%) var(--ring-a) 0 / 12px 24px no-repeat,
+    radial-gradient(closest-side, var(--anh-nang-0) 56%, var(--vang-quy) 62%, var(--vang-sang) 80%, var(--vang-quy) 92%, var(--anh-nang-0) 98%) var(--ring-b) 0 / 12px 24px no-repeat;
+}
+.to-lich-la { position: relative; display: block; box-shadow: inset 0 0 0 1px var(--vang-tram-35); }
+.to-lich .to-lich-thang {
+  display: grid; place-items: center; height: var(--strip-h); padding-top: var(--space-xs); font-size: var(--text-fact); color: var(--vang-nhat); text-indent: var(--track-carved-s); white-space: nowrap;
+  background: var(--nen-son);
+}
+.to-lich-than { display: grid; grid-template-rows: auto auto 1fr; justify-items: center; padding: var(--space-xs) var(--space-sm) var(--space-md); border-top: 2px dotted var(--vang-tram); }
+.to-lich-la .to-lich-than { grid-template-rows: none; }
+/* The month and the weekday are date lines: carved, and 18 px like every date line. */
+.to-lich .to-lich-thu { font-size: var(--text-fact); }
+.to-lich-ngay { font-family: var(--font-display); font-weight: 600; font-size: var(--text-day); line-height: 1; color: var(--son); }
+.to-lich-gio { margin-top: var(--space-2xs); font-family: var(--font-display); font-weight: 600; font-size: var(--text-written); line-height: 1.3; color: var(--muc); }
+.to-lich-am { display: grid; width: 100%; margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--vang-tram-35); font-family: var(--font-display); font-weight: 600; font-size: var(--text-fact); line-height: 1.4; color: var(--muc-nhat); }
+.to-lich-am span { text-wrap: balance; }
+.to-lich-cu { position: absolute; z-index: 1; inset: var(--strip-h) 0 0; box-shadow: inset 0 0 0 1px var(--vang-tram-35), 0 3px 5px var(--bong-giay-18); }
+.to-lich-cu .to-lich-am { align-self: end; }
+.to-lich-cu .to-lich-ngay, .to-lich .to-lich-cu .to-lich-thu { color: var(--muc-nhat); }
+
+/* The countdown. Its figures are false without js/ngay-cuoi.js, so the block is hidden in the markup and that script shows it.
+ * The figures follow the width of the column (cqi), so large text never pushes them out of it. */
+.dem-nguoc-cot { display: grid; justify-items: center; width: 100%; container-type: inline-size; }
+.countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 22.5rem); }
+.countdown > div { display: grid; row-gap: var(--space-3xs); padding-block: var(--space-2xs); }
+.countdown > div + div { border-left: 1px solid var(--vang-sang-45); }
+.countdown strong { font-family: var(--font-display); font-weight: 600; font-size: min(var(--text-count), 17.4cqi); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; color: var(--vang-sang); }
+.countdown span { font-size: var(--text-note); line-height: 1.4; color: var(--phan-hong); }
+.dem-nguoc-xong { margin-top: var(--space-md); color: var(--vang-nhat); text-wrap: balance; }
+.ngay-lanh-luu { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); max-width: none; scroll-margin-top: 50vh; }
+
+@media (min-width: 56.25rem) {
+  /* The leaf on the left; the heading, the countdown and the two links beside it. */
+  .ngay-lanh-layout { grid-template-columns: auto minmax(0, 26rem); grid-template-areas: "lich tieu-de" "lich dem" "lich luu"; justify-content: center; justify-items: start; column-gap: var(--space-2xl); row-gap: var(--space-lg); text-align: left; }
+  .ngay-lanh-title { grid-area: tieu-de; align-self: end; }
+  .ngay-lanh-title span { display: block; }
+  .to-lich { grid-area: lich; align-self: center; margin-top: 0; }
+  .to-lich-than { padding-bottom: var(--space-lg); }
+  .dem-nguoc-cot { grid-area: dem; justify-items: start; }
+  .countdown { width: min(100%, 24rem); text-align: center; }
+  .dem-nguoc-xong { max-width: none; }
+  .ngay-lanh-luu { grid-area: luu; align-self: start; flex-flow: row wrap; gap: var(--space-xs) var(--space-lg); }
+  .ngay-lanh-luu .link { white-space: nowrap; }
+}
+@media (min-width: 75rem) {
+  .le-thiep-row { column-gap: var(--space-xl); }
+  .thiep-khung { padding-inline: var(--space-xl); }
+  /* The leaf on the centre axis; the heading and the links on its left, the countdown on its right. */
+  .ngay-lanh-layout { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "tieu-de lich dem" "luu lich dem"; column-gap: var(--space-xl); }
+  .dem-nguoc-cot { justify-self: end; align-self: center; justify-items: center; max-width: 24rem; }
+  /* No countdown (scripting off, or its script did not load): the two links take its place on the right of the leaf. */
+  .ngay-lanh-layout:has(> .dem-nguoc-cot[hidden]) { grid-template-areas: "tieu-de lich luu"; }
+  .ngay-lanh-layout:has(> .dem-nguoc-cot[hidden]) > :is(.ngay-lanh-title, .ngay-lanh-luu) { align-self: center; }
+  .ngay-lanh-layout:has(> .dem-nguoc-cot[hidden]) > .ngay-lanh-luu { justify-self: end; }
+}
+/* Between 900 and 1199 px the countdown stands under the heading: its first figure takes the left edge of the heading. */
+@media (min-width: 56.25rem) and (max-width: 74.99rem) {
+  .countdown { grid-template-columns: repeat(4, auto); width: auto; text-align: left; }
+  .countdown > div { padding-inline: var(--space-lg); }
+  .countdown > div:first-child { padding-left: 0; }
+  .countdown > div:last-child { padding-right: 0; }
+}
+
+/* =====================================================================================================
+ * 3. THE CELEBRATION (#celebration)
+ * Phones: a gold line with a diamond at each row. From 900 px: the heading and the place stand on the centre axis, and the four
+ * rows are the four leaves of ONE door set: one moulding around them, one seam between two leaves, a sunk panel behind each hour.
+ * ===================================================================================================== */
+.tiec-mung-layout { display: grid; row-gap: var(--space-xl); }
+.tiec-mung-cho { margin-top: var(--space-md); }
+.tiec-mung-ten { font-family: var(--font-display); font-weight: 600; font-size: var(--text-place); line-height: 1.2; color: var(--vang-nhat); }
+.tiec-mung-cho .note { max-width: 34ch; margin-top: var(--space-2xs); }
+.tiec-mung-loi-di { display: flex; flex-wrap: wrap; gap: 0 var(--space-lg); max-width: none; margin-top: var(--space-2xs); }
+
+ol.event-timeline { position: relative; display: grid; row-gap: var(--space-lg); padding-left: 28px; }
+.event-timeline > li { position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: var(--space-sm); align-items: baseline; }
+/* The gold line runs from each diamond to the next one and stops at the last. */
+.event-timeline > li:not(:last-child)::after { content: ""; position: absolute; left: -23px; top: 17px; width: 2px; height: calc(100% + var(--space-lg)); background: var(--vang-quy); }
+.event-timeline > li::before { content: ""; position: absolute; z-index: 1; left: -28px; top: 11px; width: 12px; height: 12px; background: var(--vang-sang); transform: rotate(45deg); }
+.event-timeline time { font-family: var(--font-display); font-weight: 600; font-size: var(--text-time); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; color: var(--vang-sang); }
+.event-timeline h3 { color: var(--vang-nhat); }
+.event-timeline p { margin-top: var(--space-3xs); font-size: var(--text-note); line-height: 1.6; color: var(--phan-hong); }
+
+/* From 600 to 899 px: the heading and the place on the left, the evening on the right. */
+@media (min-width: 37.5rem) and (max-width: 56.24rem) {
+  .tiec-mung-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-xl); }
+  .event-timeline p { text-wrap: balance; }
+}
+@media (min-width: 56.25rem) {
+  .tiec-mung-noi { text-align: center; }
+  .tiec-mung-cho { margin-top: var(--space-md); }
+  .tiec-mung-cho .note { max-width: 52ch; margin: var(--space-xs) auto 0; font-size: var(--text-md); text-wrap: balance; }
+  .tiec-mung-loi-di { justify-content: center; margin-top: var(--space-xs); }
+  ol.event-timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: var(--space-xs); background: var(--son-tham-thap); box-shadow: inset 0 0 0 1px var(--son-toi), inset 0 0 0 4px var(--son-tham), inset 0 0 0 5px var(--vang-sang-75), var(--shadow-board); }
+  .event-timeline > li::before, .event-timeline > li:not(:last-child)::after { content: none; }
+  .event-timeline > li {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, auto) minmax(0, 1fr); row-gap: var(--space-lg); align-items: stretch; padding: var(--space-md) var(--space-md) var(--space-xl);
+    background: var(--nen-son-tham); text-align: center;
+  }
+  /* The seam: the dark gap and the lit edge of the next leaf. */
+  .event-timeline > li + li { box-shadow: inset 1px 0 0 var(--son-toi), inset 2px 0 0 var(--vang-sang-45); }
+  .event-timeline time { display: grid; place-items: center; background: var(--son-bong-12); box-shadow: inset 0 0 0 1px var(--vang-sang-45), inset 0 2px 0 1px var(--son-bong-34); }
+  .event-timeline li > div { display: grid; align-content: start; justify-items: center; }
+  .event-timeline h3 { font-size: var(--text-chapter); text-wrap: balance; }
+  .event-timeline p { max-width: 28ch; margin-top: var(--space-xs); font-size: var(--text-btn); text-wrap: balance; }
+}
+
+/* On phones a row is gold text on the red field, not a lacquer piece: it takes the gilding (three steps), not the hinge. */
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 56.24rem) {
+  html.js.moments .event-timeline > li[data-verb="hinge"]:not(.is-shown) { opacity: 0; transform: none; }
+  html.js.moments .event-timeline > li[data-verb="hinge"].is-shown:not(.is-seen) { animation: verb-gild var(--dur-gild) steps(3, end) calc(var(--i, 0) * var(--gap-gild)) both; }
+}

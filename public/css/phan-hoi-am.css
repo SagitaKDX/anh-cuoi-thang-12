@@ -1,0 +1,225 @@
+/* phan-hoi-am.css: the reply form (#rsvp), the guest book (#wishes), the footer, the gift envelope (#gift-modal) and the music control.
+ * Scripts: js/hoi-am.js, js/mung-cuoi.js, js/nhac-nen.js. Primitives come from css/thiep-moi.css, colours from the ground roles.
+ * Local primitives: .don-* (form fields on paper), .so-* (the thread-bound guest book), .ket-* (the closed door of the footer),
+ * .phong-bi-* (the red wedding envelope), .music-* (the music control and its player). */
+
+/* === rsvp ===
+ * Text and fields on paper: nothing here takes an entrance. Only the seal beside the confirmation stamps, after a save. */
+.hoi-am-loi > p { max-width: 34ch; margin-top: var(--space-md); color: var(--g-soft); }
+.hoi-am-loi > .hoi-am-noi-luu { font-size: var(--text-btn); font-weight: 500; line-height: 1.6; color: var(--muc); }
+.don { display: grid; gap: var(--space-lg); margin-top: var(--space-xl); }
+.don-doi { display: grid; gap: var(--space-lg); }
+.don-o { min-width: 0; }
+.don-o label { display: block; margin-bottom: var(--space-xs); font-size: var(--text-md); font-weight: 500; line-height: 1.4; }
+.don-o input, .don-o select, .don-o textarea {
+  display: block; width: 100%; min-height: 54px; margin: 0; padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--muc-nhat); border-radius: var(--radius-control); background: var(--giay-diep); color: var(--muc);
+  font-family: var(--font-body); font-size: var(--text-md); line-height: 1.6; box-shadow: inset 0 2px 3px var(--bong-giay-18);
+}
+.don-o textarea { min-height: 132px; resize: vertical; }
+.don-o select { -webkit-appearance: none; appearance: none; padding-right: var(--space-2xl); text-overflow: ellipsis; cursor: pointer; }
+.don-chon { position: relative; display: block; }
+.don-chon svg { position: absolute; top: 50%; right: var(--space-md); width: 22px; height: 22px; transform: translateY(-50%); fill: none; stroke: var(--son); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.don-o [aria-invalid="true"] { border-color: var(--color-error); box-shadow: inset 0 0 0 1px var(--color-error); }
+@media (hover: hover) { .don-o :is(input, select, textarea):hover { border-color: var(--son); } }
+.don-loi { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs); color: var(--color-error); font-size: var(--text-btn); font-weight: 500; line-height: 1.4; }
+.don-loi svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+/* The truth about where the answer goes: ink, 16 px, directly above the button. */
+.don-bao { max-width: 56ch; font-size: var(--text-btn); line-height: 1.6; color: var(--muc); }
+.don-gioi-han { margin-top: var(--space-xs); color: var(--muc); }
+.don-gui { width: 100%; min-height: 52px; }
+.don-xong { display: flex; align-items: center; gap: var(--space-md); padding-block: var(--space-md); border-block: 1px solid var(--g-line-soft); font-size: var(--text-fact); font-weight: 500; line-height: 1.5; color: var(--muc); }
+.don-xong .seal { --size: 44px; }
+.don-xong span { text-wrap: balance; }
+/* A message, not a control: it takes the focus so that a screen reader reads it. The seal and the two rules mark it. */
+.don-xong:focus-visible { outline: none; }
+@media (min-width: 37.5rem) {
+  .don-doi { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .don-doi > .don-o:first-child:has(+ [hidden]) { grid-column: 1 / -1; }
+  .don-gui { width: auto; min-width: 280px; justify-self: start; }
+}
+@media (min-width: 56.25rem) {
+  /* One column on the centre axis, as in the story: the heading, the lead, then the form. */
+  .hoi-am-loi { text-align: center; }
+  .hoi-am-loi > p { max-width: none; }
+  .don { max-width: 44rem; margin-inline: auto; }
+  .don-gui { justify-self: center; }
+}
+/* From 1100 px the three short answers stand in one row and the wish has the whole width under them. */
+@media (min-width: 68.75rem) {
+  .don { max-width: 58.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .don > :not(.don-o:first-child, .don-doi) { grid-column: 1 / -1; }
+  .don-bao { max-width: none; justify-self: center; text-align: center; }
+}
+
+/* === wishes ===
+ * The guest book is one bound object. --dong is the height of a ruled line; every text on the ruled page stands on it. */
+.so { --dong: 36px; }
+.so-hy, .so-hoa, .so-ten { display: none; }
+.so-trang {
+  position: relative; min-height: calc(var(--dong) * 9); margin-top: var(--space-lg); padding: var(--dong) var(--space-md) var(--dong) calc(var(--space-xl) + var(--space-2xs));
+  background: var(--giay-diep) repeating-linear-gradient(180deg, var(--anh-nang-0) 0 calc(var(--dong) - 1px), var(--son-25) calc(var(--dong) - 1px) var(--dong));
+  box-shadow: inset 0 1px 0 var(--giay-sang), var(--shadow-paper); color: var(--muc);
+}
+/* The spine: red cloth, sewn with gold thread. */
+.so-trang::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 20px;
+  background:
+    linear-gradient(90deg, var(--anh-nang-0) calc(100% - 4px), var(--vang-sang-75) calc(100% - 4px) calc(100% - 3px), var(--anh-nang-0) calc(100% - 3px)),
+    repeating-linear-gradient(180deg, var(--anh-nang-0) 0 calc(var(--dong) * 1.5), var(--vang-sang-75) calc(var(--dong) * 1.5) calc(var(--dong) * 1.5 + 1px), var(--anh-nang-0) calc(var(--dong) * 1.5 + 1px) calc(var(--dong) * 2)),
+    var(--nen-son-tham);
+  box-shadow: 2px 0 4px var(--bong-giay-18);
+}
+.so-trong { max-width: 40ch; line-height: var(--dong); color: var(--muc-nhat); text-wrap: pretty; }
+.local-wish + .local-wish, .so-noi-luu { margin-top: var(--dong); }
+/* The book holds only what this device holds, and says so under the entries. */
+.so-noi-luu { max-width: none; font-size: var(--text-note); line-height: var(--dong); color: var(--muc-nhat); }
+.local-wish-text { max-width: none; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: var(--text-written); line-height: var(--dong); color: var(--muc); white-space: pre-line; overflow-wrap: anywhere; text-wrap: wrap; }
+.local-wish-name { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--dong); }
+.local-wish-name cite { min-width: 0; font-style: normal; font-size: var(--text-note); font-weight: 500; line-height: var(--dong); color: var(--muc); overflow-wrap: anywhere; }
+.local-wish-name .seal { --size: 20px; align-self: flex-start; margin-top: var(--space-xs); }
+@media (min-width: 56.25rem) {
+  /* The open book: two pages on a red cloth cover, one fold between them. */
+  .so { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--space-xs); background: var(--nen-son-tham); box-shadow: inset 0 0 0 1px var(--son-toi), inset 0 1px 0 1px var(--anh-nang-22), var(--shadow-paper); }
+  .so-bia { position: relative; display: grid; align-content: center; justify-items: center; padding: var(--space-2xl) var(--space-xl); background: linear-gradient(270deg, var(--bong-giay-28), var(--bong-giay-18) 3%, var(--anh-nang-0) 14%), var(--giay-diep); text-align: center; }
+  .so-hy { display: block; --size: 116px; color: var(--son); }
+  .so-bia h2 { max-width: 9em; margin-top: var(--space-xl); }
+  .so-hoa { display: flex; max-width: none; margin-top: var(--space-lg); }
+  .so-ten { display: block; margin-top: var(--space-md); color: var(--muc); }
+  .so-trang { min-height: calc(var(--dong) * 14); margin-top: 0; padding: calc(var(--dong) * 2) var(--space-2xl) var(--dong); box-shadow: none; }
+  .so-trang::before { width: 14%; background: linear-gradient(90deg, var(--bong-giay-28), var(--bong-giay-18) 21%, var(--anh-nang-0)); box-shadow: none; }
+}
+
+/* === footer ===
+ * The doors of the cover, closed again. .ket is the wall and the lit doorway; the leaves use the sunk panels of the cover
+ * (.door-panel, css/opening-album.css). In front of them hangs the whole medallion. .ket-nguong is the threshold. */
+.footer-sign { --med: 132px; --ket-h: 292px; overflow: clip; text-align: center; }
+.ket { border-block: 1px solid var(--vang-quy); background: linear-gradient(180deg, var(--son-tham-cao), var(--son-tham-thap)); }
+.ket-cua { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: var(--ket-h); isolation: isolate; }
+/* The light in the doorway, seen until the leaves have shut. */
+.ket-cua::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse 60% 90% at 50% 58%, var(--loa-2), var(--loa-3) 34%, var(--loa-4) 58%, var(--son-tham-thap)); }
+.ket-canh { display: grid; grid-template-rows: 84px minmax(0, 1fr); gap: var(--space-xs); min-width: 0; max-width: none; padding: var(--space-sm); background: var(--nen-son-canh); box-shadow: inset 0 1px 0 var(--anh-nang-22), inset 0 -2px 0 var(--son-bong-34), inset -1px 0 0 var(--vang-sang-45), inset 1px 0 0 var(--anh-nang-14); }
+.ket-canh-phai { box-shadow: inset 0 1px 0 var(--anh-nang-22), inset 0 -2px 0 var(--son-bong-34), inset 1px 0 0 var(--vang-sang-45), inset -1px 0 0 var(--son-bong-34); }
+.ket-ten { position: relative; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: var(--text-name-door); line-height: var(--leading-name); color: var(--vang-sang); text-shadow: 0 1px 0 var(--son-toi); white-space: nowrap; }
+.ket-an { position: absolute; left: 50%; top: calc(100% - (var(--ket-h) - 104px) / 2 - var(--space-2xs)); width: var(--med); height: var(--med); margin: calc(var(--med) / -2) 0 0 calc(var(--med) / -2); }
+.ket-an-dia { --size: var(--med); }
+.ket-an-bong { position: absolute; inset: 1.5%; border-radius: var(--radius-round); overflow: hidden; pointer-events: none; }
+.ket-an-bong::before { content: ""; position: absolute; inset-block: -10%; left: 0; width: 38%; background: linear-gradient(105deg, var(--anh-nang-0), var(--anh-nang-42) 50%, var(--anh-nang-0)); opacity: 0; transform: translateX(-130%) skewX(-8deg); }
+.ket-nguong { display: grid; justify-items: center; width: min(var(--container), 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: var(--space-xl) var(--space-lg); }
+.ket-loi { max-width: 40ch; margin-top: var(--space-sm); color: var(--vang-nhat); text-wrap: balance; }
+.ket-mung { min-width: 232px; margin-top: var(--space-lg); }
+.ket-nguong .note { max-width: 44ch; margin-top: var(--space-sm); text-wrap: balance; }
+.ket-nhac { margin-top: var(--space-lg); padding: 0; border: 0; background: none; font-size: var(--text-note); line-height: 1.4; white-space: nowrap; }
+@media (min-width: 56.25rem) {
+  .footer-sign { --med: 184px; --ket-h: 400px; }
+  .ket { padding-top: var(--space-xl); overflow: clip; }
+  .ket-cua { width: min(760px, 100% - 2 * var(--gutter)); margin-inline: auto; box-shadow: 0 0 0 10px var(--son-tham), 0 0 0 11px var(--vang-quy-55); }
+  .ket-canh { grid-template-rows: 116px minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-md); }
+  .ket-ten { font-size: var(--text-name-foot); }
+  .ket-an { top: calc(100% - (var(--ket-h) - 144px) / 2 - var(--space-2xs)); }
+  .ket-nguong { padding-block: var(--space-2xl) var(--space-xl); }
+  .ket-loi, .ket-nguong .note { max-width: none; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The two leaves shut together, then the medallion seals them, then one gloss band crosses it: the opening, played backward. */
+  /* They shut from the inside, so the free edges come out of the light and never cross; a door that meets its stop does not overshoot. */
+  html.js.moments .ket-canh-trai[data-verb="hinge"] { --hinge-turn: 68deg; }
+  html.js.moments .ket-canh.ket-canh-phai[data-verb="hinge"] { --hinge-turn: -68deg; }
+  html.js.moments .ket-canh[data-verb="hinge"].is-shown { animation-name: ket-dong; animation-delay: 0ms; }
+  html.js.moments .ket-an-dia[data-verb="stamp"].is-shown { animation-delay: var(--dur-hinge); }
+  html.js.moments .ket-an-dia.is-shown .ket-an-bong::before { animation: verb-gloss var(--dur-gloss) var(--ease-in-out) calc(var(--dur-hinge) + var(--dur-long)) both; }
+}
+
+@keyframes ket-dong {
+  from { opacity: 0; transform: perspective(900px) rotateY(var(--hinge-turn)); }
+  30% { opacity: 1; }
+  to { opacity: 1; transform: perspective(900px) rotateY(0deg); }
+}
+
+/* === gift ===
+ * The dialog itself is the envelope. */
+.phong-bi {
+  --g-text: var(--vang-nhat); --g-strong: var(--vang-sang); --g-soft: var(--phan-hong); --g-line-soft: var(--vang-sang-45); --g-focus: var(--vang-sang);
+  width: min(360px, 100% - 40px); max-height: calc(100% - 32px); margin: auto; padding: 0; border: 0; overflow: hidden auto; overscroll-behavior: contain;
+  background: var(--nen-son); color: var(--g-text); text-align: center;
+  box-shadow: inset 0 0 0 1px var(--son-toi), inset 0 0 0 7px var(--son), inset 0 0 0 8px var(--vang-sang-75), var(--shadow-print);
+}
+.phong-bi-nap { position: relative; height: 120px; }
+.phong-bi-nap-hinh { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nap-bong { fill: var(--bong-son-28); }
+.nap-giay { fill: var(--son-tham); }
+.nap-chi { fill: none; stroke: var(--vang-quy); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.phong-bi-an { --size: 92px; position: absolute; left: calc(50% - 46px); top: 62px; }
+.phong-bi-dong { position: absolute; top: var(--space-2xs); right: var(--space-2xs); display: grid; place-items: center; width: var(--target-min); height: var(--target-min); padding: 0; border: 0; background: none; color: var(--vang-sang); }
+.phong-bi-dong:focus-visible { outline-offset: -6px; }
+.phong-bi-dong svg, .music-dong svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+.phong-bi-than { padding: 56px 28px var(--space-xl); }
+.phong-bi-than h2 { white-space: nowrap; }
+.phong-bi-than > p { margin-top: var(--space-sm); font-size: var(--text-btn); line-height: 1.6; text-wrap: balance; }
+.phong-bi-doi { display: grid; gap: var(--space-md); margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--g-line-soft); }
+.phong-bi-doi .written, .phong-bi-doi .role { display: block; }
+.phong-bi-doi .written { font-size: var(--text-chapter); }
+/* A low window (a phone in landscape): a wide envelope with the two names side by side, so nothing scrolls. */
+@media (max-height: 540px) and (min-width: 37.5rem) {
+  .phong-bi { width: min(520px, 100% - 40px); }
+  .phong-bi-nap { height: 88px; }
+  .phong-bi-an { --size: 72px; left: calc(50% - 36px); top: 44px; }
+  .phong-bi-than { padding: var(--space-xl) 28px var(--space-lg); }
+  .phong-bi-doi { grid-template-columns: 1fr 1fr; margin-top: var(--space-md); padding-top: var(--space-md); }
+}
+@media (hover: hover) { .phong-bi-dong:hover, .music-dong:hover { background: var(--son-bong-12); } }
+@media (prefers-reduced-motion: no-preference) {
+  .phong-bi[open] { animation: phong-bi-len 260ms var(--ease-out) both; }
+  .phong-bi[open] .phong-bi-an { animation: verb-stamp var(--dur-short) var(--ease-out) 200ms both; }
+  .phong-bi[open]::backdrop { animation: verb-gild var(--dur-fade) var(--ease-out) both; }
+}
+@keyframes phong-bi-len { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+/* The page keeps its width when a classic scrollbar leaves (js/mung-cuoi.js measures it). */
+html.modal-open:not(.cover-on) body { padding-right: var(--scrollbar-w, 0px); }
+
+/* Without scripting these controls can do nothing: the gift button and the music button leave, the credit is a line of text. */
+html:not(.js) :is(.ket-mung, .music-button, .site-replay) { display: none; }
+html:not(.js) .ket-nhac { text-decoration: none; pointer-events: none; }
+
+/* === music ===
+ * Under 1408 px the button is a 44 px control of the header row, beside #replay-btn. From 1408 px it is a lacquer coin, fixed at
+ * the bottom right in the margin beside the content; the right couplet board of the sheet (css/phan-le.css) ends 16 px before it there.
+ * Off: the notes with a stroke through them. Loading: the notes alone. Playing: the notes, a gold rim and a light that turns on it. */
+.music-button { position: relative; display: grid; place-items: center; flex: none; width: var(--target-min); height: var(--target-min); margin-left: auto; padding: 0; border: 0; background: none; color: var(--vang-nhat); white-space: nowrap; cursor: pointer; }
+.music-hinh { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.music-button.is-on .music-gach { display: none; }
+.music-button.is-on { color: var(--vang-sang); }
+.music-button::before, .music-button::after { content: ""; position: absolute; inset: 2px; border-radius: var(--radius-round); pointer-events: none; }
+.music-button.is-playing::before { border: 1px solid var(--vang-quy-55); }
+.music-button::after { opacity: 0; background: conic-gradient(var(--anh-nang-0) 40%, var(--vang-sang)); -webkit-mask: radial-gradient(closest-side, var(--anh-nang-0) calc(100% - 2.5px), var(--muc) calc(100% - 2px)); mask: radial-gradient(closest-side, var(--anh-nang-0) calc(100% - 2.5px), var(--muc) calc(100% - 2px)); }
+.music-button.is-playing::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .music-button.is-playing::after { animation: nhac-quay 6s linear infinite; } }
+@keyframes nhac-quay { to { transform: rotate(1turn); } }
+.music-button[aria-busy="true"] { cursor: progress; }
+
+.music-status, .music-panel { position: fixed; z-index: var(--z-sticky); top: calc(var(--header-h) + var(--space-xs)); right: var(--space-md); }
+.music-status { width: max-content; max-width: calc(100% - 2 * var(--space-md)); padding: var(--space-xs) var(--space-md); background: var(--giay-diep); color: var(--muc); font-size: var(--text-note); line-height: 1.5; box-shadow: inset 0 0 0 1px var(--son), 0 4px 12px var(--bong-son-28); }
+/* The line is always there for a screen reader; it shows only when the guest has something to do. */
+.music-status:not(.is-shown) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); box-shadow: none; white-space: nowrap; }
+.music-panel { width: min(320px, 100% - 2 * var(--space-md)); padding: var(--space-md); background: var(--giay-diep); color: var(--muc); box-shadow: inset 0 0 0 1px var(--son), inset 0 0 0 4px var(--giay-diep), inset 0 0 0 5px var(--son-25), 0 14px 26px var(--bong-son-40); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), visibility 0s; }
+/* Closed: out of sight and out of the tab order, but the player stays in the page so the music goes on. */
+.music-panel:not(.is-expanded) { visibility: hidden; opacity: 0; transform: translateY(-12px); pointer-events: none; transition-delay: 0s, 0s, var(--dur-short); }
+.music-dau { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.music-dau p { color: var(--son); }
+.music-dong { display: grid; place-items: center; flex: none; width: var(--target-min); height: var(--target-min); margin-right: calc(var(--space-xs) * -1); padding: 0; border: 0; background: none; color: var(--son); }
+.music-goi { margin-top: var(--space-2xs); font-size: var(--text-btn); font-weight: 500; line-height: 1.5; }
+.music-khung { height: 200px; margin-top: var(--space-xs); background: var(--canh-gian); box-shadow: 0 0 0 1px var(--vang-quy); }
+.music-khung > * { display: block; width: 100%; height: 100%; border: 0; }
+.music-panel.is-failed .music-khung { display: none; }
+.music-panel .link { margin-top: var(--space-2xs); font-size: var(--text-btn); }
+@media (min-width: 88rem) and (min-height: 480px) {
+  .site-replay { margin-left: auto; }
+  .music-button { position: fixed; right: var(--space-lg); bottom: var(--space-lg); z-index: var(--z-sticky); width: 52px; height: 52px; margin: 0; border-radius: var(--radius-round); background: var(--nen-son-tham); box-shadow: inset 0 0 0 2px var(--vang-quy), inset 0 0 0 3px var(--son-toi), 0 4px 12px var(--bong-son-40); --g-focus: var(--son); transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out); }
+  .music-button:hover { box-shadow: inset 0 0 0 2px var(--vang-sang), inset 0 0 0 3px var(--son-toi), 0 6px 16px var(--bong-son-40); }
+  .music-button:active { transform: translateY(1px); }
+  .music-button::before, .music-button::after { inset: 0; }
+  .music-button.is-playing::before { border: 0; }
+  .music-status { top: auto; right: calc(var(--space-lg) + 52px + var(--space-sm)); bottom: calc(var(--space-lg) + 8px); }
+  .music-panel { top: auto; right: var(--space-lg); bottom: calc(var(--space-lg) + 52px + var(--space-sm)); width: 340px; }
+  .music-panel:not(.is-expanded) { transform: translateY(12px); }
+}

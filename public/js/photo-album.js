@@ -1,88 +1,41 @@
-// Photo album motion: prints develop once when they reach the guest, the photograph
-// inside each frame moves slower than the frame, and the river light warms with scroll.
-const section = document.querySelector('.album-section');
-const prints = section ? [...section.querySelectorAll('.album-print')] : [];
+// photo-album.js: two speeds on the album wall. The frame scrolls with the page; the photograph inside it follows up to
+// 14 px behind, so the frame reads as a window. The photograph is 14 px taller than its window at the top and at the foot
+// (css/photo-album.css), so no edge ever shows.
+// The reveal of each print (the veil and the gloss band) belongs to js/scroll-moments.js: data-verb="polish".
+// Without this module, or with prefers-reduced-motion: reduce, the photographs stand still in their frames.
+const album = document.querySelector('#album');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const windows = album ? [...album.querySelectorAll('.album-window')] : [];
 
-if (section && prints.length && 'IntersectionObserver' in window) {
-  const root = document.documentElement;
-  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+if (windows.length && 'IntersectionObserver' in window) {
+  const reach = 14;
   let frame = 0;
-  let inView = false;
-
-  const developObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-developed');
-      developObserver.unobserve(entry.target);
-    });
-  }, { rootMargin: '0px 0px -18% 0px', threshold: 0.2 });
+  let near = false;
 
   function render() {
     frame = 0;
-    if (!inView || reducedMotion.matches || document.hidden) return;
-    const viewport = window.innerHeight;
-    prints.forEach((print) => {
-      const rect = print.getBoundingClientRect();
-      // -1 when the print enters at the bottom, +1 when it leaves at the top.
-      const travel = clamp((viewport - rect.top) / (viewport + rect.height), 0, 1) * 2 - 1;
-      const image = print.querySelector('img');
-      image.style.setProperty('--album-shift', `${(-travel * rect.height * 0.06).toFixed(1)}px`);
+    if (!near || reducedMotion.matches) return;
+    const height = window.innerHeight;
+    const shifts = windows.map((pane) => {
+      const box = pane.getBoundingClientRect();
+      // -1 when the print enters at the foot of the screen, 1 when it leaves at the top.
+      const travel = Math.min(1, Math.max(0, (height - box.top) / (height + box.height))) * 2 - 1;
+      return (travel * reach).toFixed(1);
     });
-    const bounds = section.getBoundingClientRect();
-    const through = clamp((viewport - bounds.top) / (viewport + bounds.height));
-    section.style.setProperty('--album-warmth', (0.2 + through * 0.75).toFixed(3));
+    windows.forEach((pane, i) => pane.style.setProperty('--album-shift', `${shifts[i]}px`));
+  }
+  function request() {
+    if (near && !frame) frame = requestAnimationFrame(render);
   }
 
-  function requestRender() {
-    if (!frame) frame = requestAnimationFrame(render);
-  }
-
-  const viewObserver = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    if (inView) requestRender();
-  }, { rootMargin: '20% 0px' });
-
-  function arm() {
-    if (reducedMotion.matches) {
-      root.classList.remove('album-motion');
-      prints.forEach((print) => print.classList.add('is-developed'));
-      developObserver.disconnect();
-      section.style.removeProperty('--album-warmth');
-      prints.forEach((print) => print.querySelector('img').style.removeProperty('--album-shift'));
-      return;
-    }
-    // Prints already on screen stay developed, so nothing visible jumps back.
-    prints.forEach((print) => {
-      if (print.getBoundingClientRect().top < window.innerHeight) print.classList.add('is-developed');
-      else developObserver.observe(print);
-    });
-    root.classList.add('album-motion');
-    requestRender();
-  }
-
-  // Fine pointers only: touch keeps the scroll-driven motion.
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  prints.forEach((print) => {
-    print.addEventListener('pointermove', (event) => {
-      if (!finePointer.matches || reducedMotion.matches || !print.classList.contains('is-developed')) return;
-      const rect = print.getBoundingClientRect();
-      const x = clamp((event.clientX - rect.left) / rect.width) * 2 - 1;
-      const y = clamp((event.clientY - rect.top) / rect.height) * 2 - 1;
-      print.classList.add('is-held');
-      print.style.setProperty('--lean-x', `${(-y * 6).toFixed(2)}deg`);
-      print.style.setProperty('--lean-y', `${(x * 7).toFixed(2)}deg`);
-    });
-    print.addEventListener('pointerleave', () => {
-      print.style.removeProperty('--lean-x');
-      print.style.removeProperty('--lean-y');
-      window.setTimeout(() => print.classList.remove('is-held'), 240);
-    });
+  new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting;
+    request();
+  }, { rootMargin: '10% 0px' }).observe(album);
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request, { passive: true });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) windows.forEach((pane) => pane.style.removeProperty('--album-shift'));
+    else request();
   });
-
-  window.addEventListener('scroll', requestRender, { passive: true });
-  window.addEventListener('resize', requestRender, { passive: true });
-  viewObserver.observe(section);
-  reducedMotion.addEventListener('change', arm);
-  arm();
 }

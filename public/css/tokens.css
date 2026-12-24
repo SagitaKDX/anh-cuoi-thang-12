@@ -1,0 +1,247 @@
+/* tokens.css: every colour, face, size, shadow, curve and width of "Song Hỷ mở cửa" (sơn son thếp vàng).
+ * This is the only file that may hold a literal colour. Each colour is OKLCH; the hex it equals is beside it.
+ *
+ * Measured contrast (WCAG 2, computed by script from the hex values; a gradient is measured at its lightest stop):
+ *   on --son (red lacquer)        --vang-nhat 5.38 · --phan-hong 4.78 · --vang-sang 4.65 · --vang-quy 3.06 (lines only)
+ *   on --son-diu (top of a red band) --vang-nhat 5.22 · --phan-hong 4.64 · --vang-sang 4.51
+ *   on --son-cao (top of a door piece) --vang-nhat 4.99 · --vang-sang 4.31 · --phan-hong 4.43 (so: text of 24 px or more only)
+ *   on --son-tham (deep lacquer)  --vang-nhat 7.63 · --phan-hong 6.77 · --vang-sang 6.59 · --vang-quy 4.33 (24 px or more)
+ *   on --son-tham-cao             --vang-nhat 6.77 · --phan-hong 6.01
+ *   on --canh-gian-cao (dark amber, top) --vang-nhat 10.88 · --phan-hong 9.65 · --vang-sang 9.40 · --vang-quy 6.17
+ *   on --giay-do (dó paper)       --muc 14.12 · --son-tham 7.78 · --muc-nhat 6.56 · --son 5.49 · --vang-tram 4.76 · --son-tuoi 3.94 (graphics only)
+ *   on --giay-diep (light paper)  --muc 15.63 · --muc-nhat 7.26 · --son 6.08 · --vang-tram 5.28
+ *   on --giay-cu (aged paper)     --muc 11.78 · --son-tham 6.49 · --muc-nhat 5.47 · --son 4.58 · --vang-tram 3.97 (lines only)
+ *   seal: --giay-do on --son-tuoi 3.94 (a graphic) · medallion: --hy-do on --kim-2 5.79, on --kim-3 4.05
+ *   a gloss band lowers contrast under it: --anh-nang at .16 over --son leaves --vang-sang 3.67 and --vang-nhat 4.25,
+ *   so a gloss band may cross only text of 24 px or more.
+ */
+:root {
+  color-scheme: light;
+
+  /* ---- Sơn: red lacquer ---- */
+  --son: oklch(49.9% 0.183 28.7);            /* #B4211A main red lacquer; heading colour on paper */
+  --son-diu: oklch(50.62% 0.1845 28.8);      /* #B7231B top stop of a red band that carries small text */
+  --son-cao: oklch(51.7% 0.188 28.8);        /* #BC251D lit top of a door piece (large text only) */
+  --son-thap: oklch(46.5% 0.172 28.4);       /* #A41C17 low stop of red lacquer */
+  --son-tham: oklch(41.4% 0.153 28.4);       /* #8C1612 deep lacquer: header, date band, boards, footer */
+  --son-tham-cao: oklch(44.36% 0.1644 28.5); /* #9A1914 top stop of deep lacquer */
+  --son-tham-thap: oklch(37.5% 0.138 28.2);  /* #7A120F low stop of deep lacquer */
+  --son-toi: oklch(30.6% 0.109 28.1);        /* #5A0E0B lacquer shadow: the dark line of a moulding, pressed state */
+  --son-day: oklch(23.7% 0.079 27.7);        /* #3C0907 the foot of the threshold */
+  --son-bong: oklch(19% 0.063 29.4);         /* #2A0503 shade over a leaf that turns away */
+  --son-tuoi: oklch(57.77% 0.1974 31.8);     /* #D5381F fresh vermilion: thread, seals. Graphics only */
+  --hy-do: oklch(46.2% 0.171 28.5);          /* #A31B16 the glyph on the gold medallion */
+  --hy-bong: oklch(26.9% 0.094 27.5);        /* #4A0B09 the glyph's cut shadow on the medallion */
+
+  /* ---- Vàng: gold leaf ---- */
+  --vang-quy: oklch(76% 0.132 83.7);         /* #D9A93F gold leaf: mouldings, hairlines, frames. Text only at 24 px or more on --son-tham */
+  --vang-sang: oklch(88.3% 0.108 90.8);      /* #F3D683 bright gold: names, inscriptions, numerals, h2 on red */
+  --vang-nhat: oklch(92.9% 0.068 91.8);      /* #F8E7B4 pale gold: body-size text on red */
+  --vang-tram: oklch(51.46% 0.1024 73.8);    /* #8A5D12 dark gold on paper: hairlines, small ornaments */
+  --phan-hong: oklch(89.3% 0.052 67.1);      /* #F4D6B8 warm peach: secondary text on red */
+  --anh-nang: oklch(92.5% 0.083 86.1);       /* #FFE3A6 warm light: only inside gradients */
+  /* Gold and light at a set strength (same colour, lower alpha) */
+  --vang-sang-75: oklch(88.3% 0.108 90.8 / 0.75);
+  --vang-sang-45: oklch(88.3% 0.108 90.8 / 0.45);
+  --vang-quy-55: oklch(76% 0.132 83.7 / 0.55);
+  --vang-tram-35: oklch(51.46% 0.1024 73.8 / 0.35);
+  --anh-nang-0: oklch(92.5% 0.083 86.1 / 0);
+  --anh-nang-08: oklch(92.5% 0.083 86.1 / 0.08);
+  --anh-nang-22: oklch(92.5% 0.083 86.1 / 0.22);
+  --anh-nang-42: oklch(92.5% 0.083 86.1 / 0.42);
+  --anh-nang-90: oklch(92.5% 0.083 86.1 / 0.9);
+  --anh-nang-14: oklch(92.5% 0.083 86.1 / 0.14);  /* the lit edge of a lacquer moulding */
+  --son-bong-12: oklch(19% 0.063 29.4 / 0.12);    /* the sunk field of a door panel */
+  --son-bong-34: oklch(19% 0.063 29.4 / 0.34);    /* the dark edge of a lacquer moulding */
+  /* Door glare, from the centre out (the light behind the leaves) */
+  --loa-1: oklch(97.9% 0.03 92.3);           /* #FFF8E2 */
+  --loa-2: oklch(94.5% 0.063 87.3);          /* #FFEBBD */
+  --loa-3: oklch(89.2% 0.093 84.7);          /* #F8D793 */
+  --loa-4: oklch(82.1% 0.11 78.9);           /* #EBBC6E */
+  /* Medallion metal: the only gradient of metal on the page. Never for text */
+  --kim-1: oklch(93.7% 0.076 93.7);          /* #FBEAB0 rim, lit */
+  --kim-2: oklch(90.4% 0.097 92.2);          /* #F6DE94 face, lit */
+  --kim-3: oklch(79.6% 0.132 86.2);          /* #E2B64C face, middle */
+  --kim-4: oklch(67.6% 0.125 81.3);          /* #BE8E2A face, low */
+  --kim-5: var(--vang-tram);                 /* rim, low; inner hairline */
+  --kim-6: oklch(43.2% 0.087 71.1);          /* #6E470C the dark ring under the face */
+  --kim-sang: oklch(96.2% 0.062 95.4);       /* #FFF3C4 the lit edge of a gold-leaf square */
+
+  /* ---- Giấy và mực: paper and ink ---- */
+  --giay-do: oklch(93.6% 0.035 87.1);        /* #F4E9D0 dó paper: the page ground and the invitation sheet */
+  --giay-diep: oklch(97% 0.023 90.7);        /* #FBF5E4 light paper: form fields, guest-book page */
+  --giay-cu: oklch(87.8% 0.055 86.1);        /* #E7D5AE aged paper: the wishes ground, hover of a paper row */
+  --giay-sang: oklch(99.3% 0.015 98.3);      /* #FFFDF2 the lit edge of a sheet */
+  --muc: oklch(23% 0.035 37.5);              /* #2B1711 ink */
+  --muc-nhat: oklch(44% 0.05 46.1);          /* #6A4A3B soft ink: secondary text, field borders */
+  --son-25: oklch(49.9% 0.183 28.7 / 0.25);  /* the ruled lines of the guest book */
+
+  /* ---- Cánh gián: dark amber lacquer (the album wall) ----
+   * A red-brown, near --son-toi, so the wall reads as lacquer and not as black. It stays browner than the red bands,
+   * because the green of the garden photograph hangs on it.
+   * One-token fallback if the owner finds the wall sombre: set --canh-gian to var(--giay-cu),
+   * then frames take --son-tham and captions take --muc. Layout and motion stay. */
+  --canh-gian: oklch(28% 0.08 32);           /* #49160D */
+  --canh-gian-cao: oklch(31.5% 0.088 32.5);   /* #561C12 top stop */
+  --canh-gian-thap: oklch(25% 0.07 31.5);      /* #3D110A low stop */
+  --canh-gian-day: oklch(16.8% 0.029 32.7);  /* #1A0A07 the inside of a picture frame */
+  --canh-gian-go: oklch(26.1% 0.054 38.1);   /* #3A1A10 the wood of a picture frame */
+  --canh-gian-go-cao: oklch(31.5% 0.064 38.4); /* the lit top of the frame wood */
+  --canh-gian-92: oklch(21.6% 0.042 35 / 0.92); /* dialog backdrop */
+  --mai-lo: oklch(33.9% 0.087 37.4);         /* #5C2413 the amber veil over a photograph before it clears */
+
+  /* ---- Shadow colours (every shadow is offset and soft) ---- */
+  --bong-son-28: oklch(18.8% 0.058 28.8 / 0.28); /* #280604 under lacquer, light */
+  --bong-son-40: oklch(18.8% 0.058 28.8 / 0.4);
+  --bong-son-55: oklch(18.8% 0.058 28.8 / 0.55);
+  --bong-giay-18: oklch(31.6% 0.065 56.5 / 0.18); /* #4A280C under paper */
+  --bong-giay-28: oklch(31.6% 0.065 56.5 / 0.28);
+  --bong-toi-45: oklch(0% 0 0 / 0.45);            /* on the dark amber wall */
+  --shadow-board: 0 8px 14px var(--bong-son-40);
+  --shadow-sheet: 0 10px 24px var(--bong-son-40);
+  --shadow-paper: 0 14px 26px var(--bong-giay-18);
+  --shadow-print: 0 22px 34px var(--bong-toi-45);
+  --shadow-coin: 0 4px 6px var(--bong-son-55);
+  --shadow-card: none;
+
+  /* ---- Surfaces (gradients built from the stops above) ---- */
+  --nen-son: linear-gradient(180deg, var(--son-diu), var(--son) 40%, var(--son-thap));
+  --nen-son-canh: linear-gradient(180deg, var(--son-cao), var(--son) 45%, var(--son-thap));
+  --nen-son-tham: linear-gradient(180deg, var(--son-tham-cao), var(--son-tham) 55%, var(--son-tham-thap));
+  --nen-canh-gian: linear-gradient(180deg, var(--canh-gian-cao), var(--canh-gian) 30%, var(--canh-gian-thap));
+  --nen-bong: linear-gradient(105deg, var(--anh-nang-0), var(--anh-nang-22) 50%, var(--anh-nang-0));
+  --nen-bong-nhe: linear-gradient(180deg, var(--anh-nang-08), var(--anh-nang-0) 55%);
+
+  /* Dó paper fibres: one 480 px tile drawn by hand (no filter, no blend). The hex values inside the
+   * data URI repeat nothing above: fibre #A8843F, light fleck #FFFDF2 (--giay-sang), dark fleck #7A5A2A. */
+  --do-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' viewBox='0 0 480 480' fill='none' stroke-linecap='round'%3E%3Cg stroke='%23A8843F' stroke-width='.6' opacity='.11'%3E%3Cpath d='M14 46c34-10 58 8 96-4'/%3E%3Cpath d='M196 24c26 12 48 2 82 14'/%3E%3Cpath d='M338 82c28-16 60-6 98-20'/%3E%3Cpath d='M52 158c22 14 54 2 74 18'/%3E%3Cpath d='M176 130c36 4 52-14 94-8'/%3E%3Cpath d='M306 176c32-8 48 12 86 2'/%3E%3Cpath d='M22 268c30-14 68 4 94-12'/%3E%3Cpath d='M158 250c24 16 60 0 86 14'/%3E%3Cpath d='M286 286c36 2 54-16 100-10'/%3E%3Cpath d='M66 368c28 12 52-8 90 4'/%3E%3Cpath d='M204 350c30-12 56 8 94-4'/%3E%3Cpath d='M336 394c26 10 54-4 88 8'/%3E%3Cpath d='M118 446c32 6 62-10 100 0'/%3E%3C/g%3E%3Cg stroke='%23FFFDF2' stroke-width='1.6' opacity='.75'%3E%3Cpath d='M94 92h.1M254 72h.1M414 148h.1M128 214h.1M316 236h.1M40 334h.1M228 400h.1M388 334h.1M440 440h.1M186 302h.1'/%3E%3C/g%3E%3Cg stroke='%237A5A2A' stroke-width='1.1' opacity='.16'%3E%3Cpath d='M138 40h.1M360 26h.1M26 120h.1M268 160h.1M440 200h.1M80 254h.1M346 314h.1M146 400h.1M280 454h.1M454 388h.1'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* Double hairline frame with concave corners, a 9-slice border image (60 px tile, 20 px slices).
+   * A data URI cannot read a custom property, so the two line colours are written again here:
+   * --khung-son draws in #B4211A (--son, for paper), --khung-vang in #D9A93F (--vang-quy, for lacquer). */
+  --khung-son: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60' fill='none'%3E%3Cpath d='M14 .75H46A13.25 13.25 0 0 0 59.25 14V46A13.25 13.25 0 0 0 46 59.25H14A13.25 13.25 0 0 0 .75 46V14A13.25 13.25 0 0 0 14 .75Z' stroke='%23B4211A' stroke-width='1.5'/%3E%3Cpath d='M17 5.5H43A11.5 11.5 0 0 0 54.5 17V43A11.5 11.5 0 0 0 43 54.5H17A11.5 11.5 0 0 0 5.5 43V17A11.5 11.5 0 0 0 17 5.5Z' stroke='%23B4211A' stroke-width='.75'/%3E%3C/svg%3E");
+  --khung-vang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60' fill='none'%3E%3Cpath d='M14 .75H46A13.25 13.25 0 0 0 59.25 14V46A13.25 13.25 0 0 0 46 59.25H14A13.25 13.25 0 0 0 .75 46V14A13.25 13.25 0 0 0 14 .75Z' stroke='%23D9A93F' stroke-width='1.5'/%3E%3Cpath d='M17 5.5H43A11.5 11.5 0 0 0 54.5 17V43A11.5 11.5 0 0 0 43 54.5H17A11.5 11.5 0 0 0 5.5 43V17A11.5 11.5 0 0 0 17 5.5Z' stroke='%23D9A93F' stroke-width='.75'/%3E%3C/svg%3E");
+
+  /* Twin red thread of the story ("tơ hồng"): one whole twist, 32 x 96 px; css/phan-chuyen.css repeats it with "round", so a
+   * whole number of twists stands between two rings. The colours are written again here: #D5381F (--son-tuoi), #B4211A (--son),
+   * their silk highlights #F08A6A and #DE6A55, and #F4E9D0 (--giay-do) for the gap where one strand passes under the other.
+   * --to-hong-dau is the start: two separate strands that meet. */
+  --to-hong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='96' viewBox='0 0 32 96' preserveAspectRatio='none' fill='none'%3E%3Cdefs%3E%3CclipPath id='g'%3E%3Cpath d='M0 24H32V72H0Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M16 0C32 14 32 34 16 48S0 82 16 96' stroke='%23D5381F' stroke-width='2.2'/%3E%3Cpath d='M16 0C32 14 32 34 16 48S0 82 16 96' stroke='%23F08A6A' stroke-width='0.6' stroke-dasharray='2.4 3.2'/%3E%3Cpath d='M16 0C0 14 0 34 16 48S32 82 16 96' stroke='%23F4E9D0' stroke-width='4.6'/%3E%3Cpath d='M16 0C0 14 0 34 16 48S32 82 16 96' stroke='%23B4211A' stroke-width='2.2'/%3E%3Cpath d='M16 0C0 14 0 34 16 48S32 82 16 96' stroke='%23DE6A55' stroke-width='0.6' stroke-dasharray='2.4 3.2'/%3E%3Cg clip-path='url(%23g)'%3E%3Cpath d='M16 0C0 14 0 34 16 48S32 82 16 96' stroke='%23B4211A' stroke-width='2.2'/%3E%3Cpath d='M16 0C32 14 32 34 16 48S0 82 16 96' stroke='%23F4E9D0' stroke-width='4.6'/%3E%3Cpath d='M16 0C32 14 32 34 16 48S0 82 16 96' stroke='%23D5381F' stroke-width='2.2'/%3E%3Cpath d='M16 0C32 14 32 34 16 48S0 82 16 96' stroke='%23F08A6A' stroke-width='0.6' stroke-dasharray='2.4 3.2'/%3E%3C/g%3E%3C/svg%3E");
+  --to-hong-dau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='64' viewBox='0 0 32 64' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 0C3 26 15 30 16 64' stroke='%23D5381F' stroke-width='2.2'/%3E%3Cpath d='M3 0C3 26 15 30 16 64' stroke='%23F08A6A' stroke-width='0.6' stroke-dasharray='2.4 3.2'/%3E%3Cpath d='M29 0C29 26 17 30 16 64' stroke='%23B4211A' stroke-width='2.2'/%3E%3Cpath d='M29 0C29 26 17 30 16 64' stroke='%23DE6A55' stroke-width='0.6' stroke-dasharray='2.4 3.2'/%3E%3C/svg%3E");
+  /* Sprinkled gold leaf ("rắc vàng") on the amber wall: a 720 x 310 px strip, dense at its top edge. Flecks #D9A93F (--vang-quy). */
+  --rac-vang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='310' viewBox='0 0 720 310' fill='%23D9A93F'%3E%3Cpath opacity='.5' d='M682.0 79.3l-0.6 0.1l-0.3 -0.4l0.6 -0.1ZM703.8 23.4l-1.7 0.3l0.3 -1.3l1.2 -0.0ZM128.3 72.5l-0.4 0.4l-0.4 -0.6l0.6 -0.4ZM433.7 3.3l-0.5 0.3l-0.1 -0.8l0.5 -0.1ZM283.8 12.7l-0.8 0.3l-0.1 -1.0l0.8 -0.2ZM551.4 7.2l-0.4 0.6l-0.2 -0.7l0.5 -0.3ZM565.0 26.6l-1.0 -0.4l-0.7 -2.0l1.2 0.4ZM339.9 5.0l-1.2 0.3l-0.1 -1.8l1.4 -0.1ZM177.1 59.1l-1.4 0.4l-0.2 -1.0l1.1 -0.3ZM598.5 57.9l-2.4 0.9l-0.1 -1.5l2.0 -0.7ZM367.9 89.2l-0.8 0.3l-0.5 -0.8l0.7 -0.4ZM134.4 18.2l-0.9 -0.2l-0.8 -1.4l1.7 -0.2ZM461.7 72.5l-0.9 0.0l0.3 -0.4l0.7 -0.2ZM75.8 12.1l-0.5 0.3l-0.3 -0.5l0.5 -0.3ZM170.1 48.2l-0.7 -0.1l-0.9 -1.3l2.4 -0.2ZM77.5 40.0l-0.7 -0.0l-0.0 -0.6l0.7 -0.2ZM500.1 61.6l-0.6 0.2l-0.3 -1.0l0.8 -0.5ZM26.2 60.2l-2.1 0.5l0.3 -1.5l0.9 0.0ZM488.5 11.0l-0.7 -0.1l-0.2 -0.4l0.6 -0.1ZM338.3 4.3l-0.9 0.3l0.0 -0.4l0.6 -0.2ZM255.8 50.5l-0.7 0.4l-0.1 -0.7l0.6 -0.2ZM206.4 44.7l-0.7 0.4l-0.1 -1.2l0.5 -0.1ZM283.7 5.5l-0.8 0.5l-0.5 -1.7l1.2 -0.2ZM538.2 30.1l-0.5 0.1l-0.2 -0.5l0.7 0.1ZM65.8 24.8l-0.7 0.3l-0.0 -0.8l0.3 -0.3ZM103.0 3.2l-0.3 0.4l-0.5 -0.6l0.6 -0.3ZM621.7 3.4l-0.6 0.3l-0.4 -0.4l1.0 -0.3ZM570.1 19.9l-0.8 0.1l-0.1 -0.6l0.4 -0.4ZM280.7 24.7l-0.9 0.0l-0.1 -0.4l1.4 -0.6ZM214.0 4.6l-0.9 0.4l0.0 -0.9l0.4 0.2ZM355.2 18.4l-0.4 0.3l-0.5 -0.5l0.6 -0.4ZM668.7 9.7l-1.1 0.5l-0.0 -1.4l1.6 -0.3ZM179.3 28.8l-1.3 0.5l-0.2 -1.2l0.7 -0.1ZM70.1 9.5l-1.2 0.3l0.2 -1.6l0.8 -0.5ZM282.5 13.7l-0.9 -0.0l-0.1 -0.4l1.0 -0.2ZM600.7 13.9l-0.4 0.2l-0.4 -0.5l0.9 -0.3ZM128.3 24.3l-1.3 -0.7l0.3 -1.0l0.4 -0.1ZM225.8 73.2l-0.6 -0.0l-0.4 -0.3l1.3 -0.3ZM472.0 4.5l-0.6 0.5l-0.4 -0.7l0.8 0.0ZM396.3 16.2l-0.5 0.1l-0.7 -0.6l1.3 -0.2ZM471.1 58.6l-2.1 -0.0l0.1 -1.3l1.5 -0.6ZM228.2 27.0l-0.8 0.1l0.2 -0.5l0.8 -0.3ZM197.8 10.1l-0.7 -0.1l-0.3 -0.5l0.6 -0.5ZM615.7 8.8l-2.1 0.0l0.4 -1.8l1.9 0.3ZM649.6 3.7l-1.4 0.4l-0.1 -1.6l1.0 0.2ZM180.2 11.8l-0.4 0.1l-0.2 -0.8l0.8 -0.0ZM680.8 26.8l-0.7 0.0l-0.3 -0.6l0.6 -0.1ZM387.3 19.2l-0.8 0.3l-0.2 -1.0l0.8 0.2ZM330.7 23.4l-1.0 0.5l-0.3 -1.4l1.0 -0.2ZM376.6 4.0l-1.5 0.3l0.4 -1.6l0.7 -0.1ZM586.1 75.0l-1.0 0.3l-0.1 -1.1l1.4 -0.6ZM465.8 86.1l-1.5 0.4l-0.5 -1.0l2.0 -0.8ZM699.3 34.1l-1.7 0.3l-0.2 -1.7l1.7 -0.1ZM648.3 7.7l-1.1 0.4l-1.0 -2.8l2.2 0.1ZM591.2 4.2l-1.2 0.1l-0.2 -0.7l1.0 -0.6ZM697.5 17.4l-0.4 -0.1l-0.3 -0.6l0.8 -0.1ZM498.8 4.2l-0.7 -0.1l0.2 -0.8l0.2 -0.1ZM394.0 16.2l-0.6 0.2l-0.0 -1.0l0.5 -0.0ZM245.3 72.9l-0.9 -0.1l-0.4 -1.2l1.2 0.0ZM186.0 52.6l-0.3 0.3l-0.6 -0.6l0.8 -0.5ZM48.1 76.6l-0.8 0.2l-0.3 -0.9l0.5 -0.0ZM702.0 3.9l-0.6 0.1l-0.1 -0.6l0.6 0.0ZM146.8 80.0l-1.1 0.1l0.2 -0.4l0.3 -0.4ZM158.5 71.1l-0.6 0.2l-0.3 -0.5l0.6 -0.4ZM432.7 25.3l-0.6 -0.0l-0.1 -0.5l0.7 -0.3ZM337.8 18.3l-0.5 0.3l-0.3 -0.6l0.6 -0.2ZM492.5 28.1l-1.0 0.4l0.1 -0.5l0.4 -0.3ZM326.9 5.4l-1.2 0.5l-0.4 -1.1l1.2 -0.2ZM661.1 57.3l-0.9 0.5l0.0 -0.9l0.4 -0.0ZM582.3 4.1l-0.7 0.1l-0.4 -0.4l1.0 -0.2ZM538.0 15.2l-0.8 0.1l-0.1 -0.5l0.7 -0.1ZM72.4 38.9l-0.9 0.4l0.0 -1.0l1.1 -0.2ZM24.6 42.1l-0.4 0.0l-0.3 -0.8l0.5 -0.1ZM17.9 34.0l-1.5 0.3l0.3 -1.7l1.1 0.4Z'/%3E%3Cpath opacity='.3' d='M80.4 79.4l-3.6 0.8l0.6 -3.6l1.2 -0.4ZM610.5 68.1l-2.9 -0.2l-0.1 -0.9l1.9 -2.1ZM197.4 156.0l-0.9 -0.1l-0.3 -0.7l1.1 -0.2ZM257.6 6.8l-4.9 0.6l-0.5 -4.3l2.2 -0.7ZM367.9 147.0l-1.5 0.7l-0.4 -1.3l1.9 -0.4ZM551.3 75.2l-2.2 1.5l-0.2 -3.0l1.3 -0.1ZM486.4 4.2l-3.2 0.7l-0.6 -2.7l2.3 -0.2ZM132.6 107.4l-2.1 1.3l-0.7 -2.1l2.6 -0.6ZM684.6 171.5l-1.8 0.8l-0.2 -1.6l1.6 -1.7ZM550.4 127.7l-0.4 0.1l-0.3 -0.6l0.5 -0.1ZM681.7 139.2l-0.8 0.2l-0.1 -0.6l0.5 -0.2ZM78.9 171.8l-1.2 -0.1l-0.1 -1.2l1.4 0.0ZM490.8 22.3l-2.6 1.4l0.3 -2.7l2.5 -0.6ZM94.2 139.3l-0.8 0.4l0.2 -0.8l0.5 -0.2ZM366.8 173.0l-0.4 0.1l-0.4 -0.5l1.0 -0.4ZM271.9 137.7l-1.2 0.5l0.2 -1.1l0.4 -0.1ZM169.6 170.3l-1.3 -0.1l0.0 -0.5l0.6 -0.4ZM545.7 4.9l-2.7 -0.0l-0.5 -2.0l2.5 -0.2ZM544.1 167.8l-0.6 0.5l-0.1 -0.8l0.7 -0.1ZM162.1 62.7l-1.7 1.1l-1.9 -4.8l2.3 -0.8ZM69.6 12.8l-4.2 0.7l-0.6 -1.9l2.1 -0.6ZM423.9 41.0l-1.6 1.3l-0.1 -2.4l1.3 0.1ZM458.5 174.0l-3.9 0.4l0.9 -2.6l2.3 -1.0ZM43.3 129.1l-1.1 0.1l0.0 -1.8l1.1 -0.1ZM255.6 100.9l-1.4 0.0l-0.1 -1.5l0.6 0.1ZM168.8 171.5l-0.7 0.4l-0.3 -1.0l0.8 -0.5ZM637.0 31.2l-1.2 0.0l-0.9 -1.3l1.2 -1.7ZM581.4 60.8l-1.2 -0.5l-0.4 -1.8l1.7 0.1ZM40.4 142.0l-2.8 1.2l0.5 -4.5l1.9 -0.2ZM708.6 103.7l-1.5 -0.1l-0.7 -1.0l1.7 -1.3ZM180.8 96.2l-1.4 0.1l0.0 -0.8l0.8 -0.3ZM315.5 92.1l-1.0 0.6l-0.7 -1.1l1.2 -0.7ZM518.7 145.0l-2.0 0.5l-0.4 -1.4l1.8 -0.8ZM655.2 158.3l-0.6 0.1l0.0 -0.8l0.7 -0.2ZM18.5 111.8l-3.0 0.1l-0.6 -1.4l2.1 -1.4ZM138.9 24.0l-3.6 2.6l-1.3 -4.0l3.6 -1.4ZM542.5 146.1l-0.6 -0.3l0.1 -0.5l0.9 -0.1ZM239.6 94.4l-0.7 0.3l-0.4 -0.4l0.7 -0.2ZM484.9 5.6l-2.0 -0.4l-0.2 -1.3l1.7 -1.3ZM156.1 10.2l-1.9 -0.5l-1.1 -1.1l3.0 -0.7ZM653.7 115.8l-0.9 0.2l-0.1 -0.7l0.6 -0.2ZM247.1 144.8l-3.0 1.3l-1.4 -2.1l2.9 -1.4ZM536.6 86.5l-2.2 0.1l0.2 -1.9l1.4 -0.7ZM132.9 157.2l-4.5 1.0l-0.9 -2.3l2.4 -2.0ZM48.8 156.7l-1.2 0.2l-0.2 -0.5l1.4 -0.3ZM142.0 167.7l-1.4 0.4l0.2 -0.7l0.8 -0.5ZM589.0 51.6l-1.9 0.8l-0.6 -1.1l2.4 -0.6ZM275.7 154.4l-0.4 0.1l-0.3 -0.7l0.7 -0.2ZM228.1 6.0l-2.4 -1.1l-2.1 -3.4l4.5 -0.1ZM623.2 154.1l-0.8 -0.0l0.3 -0.7l0.5 -0.2ZM337.5 95.8l-2.2 0.5l-0.2 -1.8l1.6 -1.0Z'/%3E%3Cpath opacity='.16' d='M688.6 267.1l-0.6 0.1l-0.1 -0.5l0.6 -0.1ZM689.4 214.5l-2.3 1.1l-0.2 -1.4l1.2 -1.5ZM112.8 257.3l-0.8 0.3l-0.1 -0.5l0.6 -0.5ZM679.8 244.7l-1.8 -0.5l-0.2 -1.7l1.3 0.2ZM502.6 204.8l-0.8 0.4l-0.1 -0.6l0.7 -0.2ZM544.1 225.3l-1.8 0.3l0.2 -1.6l0.8 -0.1ZM278.0 220.2l-0.9 0.4l0.0 -0.8l0.6 0.2ZM576.8 269.1l-1.1 0.9l-0.9 -1.4l2.0 -0.1ZM191.8 280.2l-0.6 -0.2l-0.1 -0.7l0.5 0.1ZM70.4 284.9l-0.4 0.0l-0.3 -0.7l0.8 -0.1ZM268.0 230.1l-0.7 0.2l-0.2 -0.4l0.7 -0.5ZM43.7 282.8l-0.5 0.3l-0.3 -0.8l0.6 -0.2ZM483.0 225.0l-0.8 0.1l0.1 -0.4l0.5 -0.5ZM384.6 288.6l-0.7 0.0l-0.1 -0.6l0.7 -0.0ZM205.4 266.1l-0.4 0.5l-0.6 -0.6l0.8 -0.4ZM405.9 248.2l-0.9 0.3l-1.3 -2.7l1.4 0.4ZM603.6 269.1l-0.5 -0.2l-0.1 -0.7l0.3 -0.2ZM672.1 247.4l-2.1 -0.5l-1.0 -1.3l1.6 -1.9ZM237.4 232.3l-0.5 0.3l-0.2 -0.5l0.5 -0.4ZM41.9 224.2l-1.0 0.7l-0.7 -1.8l1.2 -0.5ZM661.5 261.8l-1.1 0.4l-0.2 -1.9l1.4 -0.0ZM301.0 207.1l-0.7 0.3l-0.3 -0.6l0.9 -0.2ZM626.0 236.9l-3.4 1.7l-0.3 -4.0l2.9 -0.6ZM651.5 208.1l-0.3 -0.1l-0.5 -0.4l0.7 -0.4ZM319.9 196.4l-1.4 0.1l-0.2 -0.3l1.1 -0.3Z'/%3E%3C/svg%3E");
+
+  /* ---- Hallmark role names (the page ground is paper; red lacquer is the field) ---- */
+  --color-paper: var(--giay-do); --color-paper-2: var(--giay-diep); --color-paper-3: var(--giay-cu);
+  --color-ink: var(--muc); --color-ink-2: var(--muc-nhat); --color-muted: var(--muc-nhat);
+  --color-rule: var(--vang-tram);
+  --color-field: var(--son); --color-signal: var(--vang-sang); --color-seal: var(--son-tuoi);
+  --color-accent: var(--son); --color-accent-ink: var(--vang-nhat); --color-focus: var(--son);
+  --color-error: var(--son-tham); --color-success: var(--muc);
+
+  /* ---- Ground roles. A ground class (.lacquer, .lacquer-deep, .amber, .paper, .paper-light, .paper-aged)
+   * sets these again; every primitive reads them, so one primitive is right on every ground. Paper is the default. ---- */
+  --g-text: var(--muc);          /* body text */
+  --g-strong: var(--son);        /* headings, names, inscriptions */
+  --g-soft: var(--muc-nhat);     /* secondary text */
+  --g-line: var(--vang-tram);    /* hairlines and small ornaments */
+  --g-line-soft: var(--vang-tram-35);
+  --g-motif: var(--vang-tram);    /* line motifs: betel, areca, hoa chanh */
+  --g-link: var(--son);          /* text links */
+  --g-focus: var(--son);         /* focus ring, 3:1 or better on the ground */
+  --g-frame: var(--khung-son);   /* the double hairline frame */
+  --g-body: var(--giay-do);      /* the flat colour of the ground, for the middle line of a moulding */
+
+  /* ---- Faces: the project's own files (fonts/fonts.css). Two families ---- */
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-body: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+
+  /* ---- Type scale (design spec 2.3: nothing under 14 px; body 17 px; facts 18 px; controls 16 px) ---- */
+  --text-min: 0.875rem;        /* 14 px: the smallest text on the page */
+  --text-note: 0.9375rem;      /* 15 px: secondary text, role lines, form labels, header links */
+  --text-btn: 1rem;            /* 16 px: button labels, the honest notice */
+  --text-md: 1.0625rem;        /* 17 px: body and form fields */
+  --text-fact: 1.125rem;       /* 18 px: date, time and place lines */
+  --text-fact-l: 1.5rem;       /* 24 px: the same lines on the desktop threshold of the cover */
+  --text-caption: 1.25rem;     /* 20 px: written captions */
+  --text-written: 1.375rem;    /* 22 px: the written closing line, guest-book text */
+  --text-title: 1.5rem;        /* 24 px: h3, schedule titles */
+  --text-chapter: 1.6875rem;   /* 27 px: story chapter titles */
+  --text-section: clamp(2rem, 7.8vw, 3.1rem);          /* section h2 */
+  --text-carved-s: 1.0625rem;                          /* carved, small: 17 px, tracking .16em */
+  --text-carved: clamp(1.0625rem, 5vw, 1.5rem);        /* carved: 17 to 24 px, tracking .12em */
+  --text-carved-l: clamp(1.375rem, 5.6vw, 1.875rem);   /* hoành phi: 22 to 30 px, tracking .2em */
+  --text-carved-xl: clamp(1.6875rem, 8.2vw, 2.875rem); /* the largest inscription: 27 to 46 px, tracking .1em */
+  /* Lines that must stay on one line in a phone's width have their lower limit in px, so larger text does not cut them. */
+  --text-name-door: clamp(28px, 8.6vw, 2.4rem);        /* names on the cover leaves */
+  --text-name-hero: clamp(2.4rem, 11.2vw, 3.2rem);     /* h1 on phones */
+  --text-name-leaf: clamp(3.6rem, 5.4vw, 5.4rem);      /* names on the desktop hero leaves */
+  --text-name-sheet: clamp(21px, 6.4vw - 2.5px, 2rem);  /* full names on the sheet when they stand side by side (from 600 px; phones stack them, see the rule below): the longer name (6.65em
+                                                          wide) must fit half of the sheet beside the coin, so the lower limit is in px,
+                                                          not in rem: 21 px at 360, 22.5 px at 390, 32 px from 540 */
+  --text-carved-sheet: clamp(17px, 5.8vw, 2.25rem);        /* "Trân trọng báo tin" on the sheet: 17 to 36 px, one line, tracking .12em */
+  --text-carved-sheet-s: clamp(17px, 5.4vw, 1.75rem);      /* "Trân trọng kính mời" on the sheet: 17 to 28 px, one line, tracking .12em */
+  --text-place: clamp(1.75rem, 6.4vw, 2.25rem);            /* the place as a title in the celebration: 28 to 36 px */
+  --text-name-foot: clamp(2.2rem, 9.6vw, 3.4rem);      /* names in the footer */
+  --text-day: 5.75rem;         /* 92 px: the calendar day */
+  --text-count: 2.5rem;        /* 40 px: countdown figures */
+  --text-time: 1.875rem;       /* 30 px: schedule times */
+  --text-display: var(--text-name-leaf); --text-display-s: var(--text-name-hero); --text-lead: var(--text-fact);
+  --leading-body: 1.65; --leading-tight: 1.18; --leading-name: 1.1; --leading-carved: 1.4;
+  --tracking-display: 0; --track-carved-s: 0.16em; --track-carved: 0.12em; --track-carved-l: 0.2em; --track-carved-xl: 0.1em;
+
+  /* ---- Spacing: 2, 4, 8, 12, 16, 24, 40, 64, 96, 144 ---- */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+
+  /* ---- Radius: this design is square. A circle on the page is a drawn circle (coin, thread node), not a rounded box ---- */
+  --radius-card: 0; --radius-control: 0; --radius-soft: 2px; --radius-pill: 2px; --radius-round: 50%;
+  --rule-hair: 1px; --rule-moulding: 4px;
+
+  /* ---- Motion. One curve family, no bounce. A hinge overshoots by 4deg in its keyframes, not in a curve ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-door: cubic-bezier(0.5, 0, 0.15, 1);      /* a heavy leaf that starts slowly */
+  --ease-develop: cubic-bezier(0.22, 0.61, 0.36, 1); /* the veil that clears from a photograph */
+  --dur-micro: 120ms;   /* press */
+  --dur-hover: 160ms;
+  --dur-fade: 200ms;    /* the cross-fade of skip and of reduced motion */
+  --dur-short: 220ms;   /* the seal stamp */
+  --dur-gild: 320ms; --gap-gild: 110ms;   /* gilding, in three steps */
+  --dur-long: 420ms;
+  --dur-hinge: 560ms; --gap-hinge: 96ms;  /* lacquer pieces */
+  --dur-lift: 520ms;    /* the medallion rises; the calendar leaf tears away */
+  --dur-gloss: 900ms;   /* one gloss band crosses once */
+  --dur-polish: 1300ms; /* a photograph clears */
+  --ease-lift: cubic-bezier(0.45, 0, 0.2, 1);     /* the medallion leaves the door and lands softly on the lintel */
+  --ease-glare: cubic-bezier(0.45, 0, 0.25, 1);   /* eyes that adjust to the light in the doorway */
+  --ease-dolly: cubic-bezier(0.6, 0, 0.3, 1);     /* the view passes through the door */
+
+  /* ---- Page measure ---- */
+  --container: 1120px; --gutter: 20px; --gap-columns: 16px;
+  --measure: 65ch; --measure-card: 34ch;
+  --section-gap-s: 48px; --section-gap: 64px; --section-gap-l: 80px;
+  --header-h: 52px; --control-h: 50px; --target-min: 44px;
+
+  /* ---- Layers ---- */
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+}
+
+/* From 600 px (tablets upright, large phones on their side) the page stands clear of the edges. */
+@media (min-width: 37.5rem) { :root { --gutter: 32px; } }
+/* 900 px is the main layout breakpoint: the cover, the hero and the section grids switch here. */
+@media (min-width: 56.25rem) {
+  :root {
+    --gutter: 48px; --gap-columns: 24px;
+    --section-gap-s: 72px; --section-gap: 96px; --section-gap-l: 128px;
+    --text-day: 9.25rem;     /* 148 px */
+    --text-count: 4rem;      /* 64 px */
+    --text-time: 2.875rem;   /* 46 px */
+    --text-carved-sheet: clamp(1.75rem, 3.2vw, 2.25rem);  /* 29 px at 900, 36 px from 1125: the sheet is narrow between the boards */
+    --text-name-sheet: clamp(1.5rem, 2.9vw, 2.5rem);  /* the sheet stands between two couplet boards: 26 px at 900, 40 px from 1380 */
+  }
+}
+/* On phones (under 600 px) the two names of the sheet stack, so each name has the whole width at 32 px. */
+@media (max-width: 37.49rem) {
+  :root { --text-name-sheet: 2rem; }
+}

@@ -1,72 +1,36 @@
-/* Hallmark · physical photograph · one interactive paper object · reduced motion stays still */
-:root {
-  --portrait-edge: var(--paper-deep);
-  --portrait-gloss: var(--seal-highlight);
-  --portrait-shade: var(--paper-shadow);
+/* portrait-depth.css: the hero photograph (figure.hero-portrait > .portrait-mat > img).
+ * It is the picture the doors open onto, so its place never changes between the opening and the page.
+ * Phones: full width under the header, min(60svh, 520px) high. From 900 px: the middle part of the three-part screen,
+ * in a red lacquer frame, with its caption under it. The source is 1000 px wide, so the photograph is never wider than 500 px there.
+ * Arrival (html.thiep-arrive): the amber veil clears from the picture and one gloss band crosses it once.
+ * Pointer (js/portrait-depth.js, desktop only): the picture shifts by a few pixels inside its frame. */
+.hero-portrait { position: relative; }
+.portrait-mat { position: relative; overflow: hidden; height: min(60vh, 520px); background: var(--canh-gian); border-bottom: 1px solid var(--vang-quy); }
+@supports (height: 100svh) { .portrait-mat { height: min(60svh, 520px); } }
+.portrait-mat img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 58% 38%; }
+/* The amber veil (mài lộ) and the gloss band. Both are clear at rest. */
+.portrait-mat::after { content: ""; position: absolute; inset: 0; background: var(--mai-lo); opacity: 0; pointer-events: none; }
+.portrait-mat::before { content: ""; position: absolute; z-index: 1; inset-block: -10%; left: 0; width: 40%; background: var(--nen-bong); opacity: 0; transform: translateX(-120%) skewX(-8deg); pointer-events: none; }
+/* Phones keep the caption for assistive technology only. */
+.hero-portrait figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A phone in landscape: an upright picture as high as the screen under the header. */
+@media (max-height: 479px) and (min-width: 37.5rem) {
+  .portrait-mat { height: calc(100vh - var(--header-h) - 1px); border-bottom: 0; }
+  @supports (height: 100svh) { .portrait-mat { height: calc(100svh - var(--header-h) - 1px); } }
 }
-.hero-portrait.depth-ready {
-  perspective: 1200px;
-  perspective-origin: 50% 45%;
-  touch-action: pan-y;
+
+@media (min-width: 56.25rem) and (min-height: 480px) {
+  .hero-portrait { grid-column: 2; grid-row: 1 / 5; height: var(--hero-h); box-shadow: 0 14px 26px var(--bong-son-28); }
+  .portrait-mat { height: 100%; border-bottom: 0; }
+  /* The lacquer frame is drawn over the edge of the picture: dark line, red body, gold line. */
+  .hero-portrait::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--son-toi), inset 0 0 0 6px var(--son), inset 0 0 0 7px var(--vang-sang-75), inset 0 0 0 8px var(--son-bong-34); pointer-events: none; }
+  .portrait-mat img { inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); transform: translate3d(var(--portrait-x, 0px), var(--portrait-y, 0px), 0); }
+  .hero-portrait.is-live .portrait-mat img { will-change: transform; }
+  .hero-portrait figcaption { position: absolute; left: 0; right: 0; top: 100%; width: auto; height: auto; overflow: visible; clip-path: none; margin-top: var(--space-sm); font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: var(--text-caption); line-height: 1.44; color: var(--muc-nhat); text-align: center; }
 }
-.depth-ready .portrait-mat {
-  position: relative;
-  transform-style: preserve-3d;
-  transform: translate3d(0, var(--portrait-y, 0px), var(--portrait-z, 0px)) rotateX(var(--portrait-rx, 0deg)) rotateY(var(--portrait-ry, 0deg)) rotateZ(-3deg);
-  box-shadow: 2px 3px 0 var(--portrait-edge), var(--portrait-shadow-x, 4px) var(--portrait-shadow-y, 20px) 40px var(--portrait-shade);
-  backface-visibility: hidden;
-}
-.depth-ready .portrait-image-window {
-  position: relative;
-  width: 100%;
-  height: min(530px, 56svh);
-  min-height: 380px;
-  transform-style: preserve-3d;
-  isolation: isolate;
-}
-.depth-ready .portrait-image-window > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: 50% 58%;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-  backface-visibility: hidden;
-}
-.depth-ready .portrait-image-window::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(118deg, var(--transparent) 22%, var(--portrait-gloss) 45%, var(--transparent) 64%);
-  opacity: var(--portrait-gloss-opacity, .04);
-  transform: translateZ(10px);
-  pointer-events: none;
-}
-.depth-ready .portrait-mat figcaption {
-  position: relative;
-  transform: translateZ(2px);
-}
-@media (min-width: 1600px) {
-  .depth-ready .portrait-image-window { height: 580px; }
-}
-@media (max-width: 1100px) {
-  .depth-ready .portrait-image-window { min-height: 340px; }
-}
-@media (max-width: 760px) {
-  .depth-ready .portrait-image-window { height: min(32svh, 340px); min-height: 220px; }
-  .depth-ready .portrait-image-window > img { object-position: 50% 52%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-portrait.depth-ready { perspective: none; }
-  .depth-ready .portrait-mat { transform: rotate(-3deg); }
-  .depth-ready .portrait-image-window::after { display: none; }
-}
-@media print {
-  .depth-ready .portrait-image-window { height: 400px; }
-  .depth-ready .portrait-mat { transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.thiep-arrive .portrait-mat::after { animation: verb-veil var(--dur-polish) var(--ease-develop) calc(350ms - var(--arrive-lead, 0ms)) both; }
+  html.thiep-arrive .portrait-mat::before { animation: verb-gloss var(--dur-gloss) var(--ease-in-out) calc(1350ms - var(--arrive-lead, 0ms)) both; }
 }

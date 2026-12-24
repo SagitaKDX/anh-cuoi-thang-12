@@ -1,184 +1,325 @@
-/*
- * Opening sequence: the envelope becomes a pop-up album.
- * One authored moment, in six beats (ms after the tap):
- *   0–240     the seal is pressed (anticipation)
- *   240–760   the seal springs loose and falls away
- *   300–1100  the flap swings open on its hinge
- *   1000–2350 three prints rise back to front and develop like photographs
- *   +260 ms   a breath, then the camera pushes into the front print (JS measures it)
- *   +1350 ms  the sheet is lifted away; the print lands as the hero portrait
- * Grammar borrowed from pop-up books and darkroom prints: pieces rise from the
- * page in depth order, overshoot a little on their hinge, and images sharpen
- * from a pale, soft first exposure. No cross-fades inside the paper world.
+/* opening-album.css: the cover (dialog#envelope) and the opening of the doors.
+ *
+ * The cover is a pair of red lacquer doors. One whole gilded Song Hỷ holds them shut. The medallion is ONE element
+ * (.door-seal, a child of the lintel): it is never divided, mirrored, rotated or cut by an edge.
+ *
+ * Layers, back to front: .door-veil (the glare behind the doors, one static gradient; only its opacity changes),
+ * .door-scene > .door-stage (lintel, wall with the door opening, threshold), #open-seal (one clear button over the whole door).
+ * The dialog and its backdrop are clear: the closed leaves and the glare hide the page. The doorway is a real hole:
+ * .door-stage, .door-wall and .door-opening have no background.
+ *
+ * At rest nothing is 3D and no layer is promoted. js/thiep-moi.js adds .is-opening on the tap:
+ *   .is-opening            the simple opening (leaves slide apart, the cover fades at the end). Works on every device.
+ *   .is-3d.is-opening      the full opening (leaves swing on their hinges, the view passes through the door).
+ *   .is-leaving            the cover cross-fades (skip, Escape, reduced motion, the end of the simple opening).
+ * Times are milliseconds after the tap. js/thiep-moi.js TIMING holds the same numbers: change both together.
+ *   0 press · 120 the medallion lifts and rises (520) · 160 the seam light opens · 560 and 630 the leaves swing (1300)
+ *   1150 the glare clears (1100) · 1350 the threshold text fades · 1500 the view passes through (1100)
+ *   2300 the leaves fade (260), so nothing is cut when the dialog closes · 2600 end
+ * Gloss. Lacquer does not shine like glass: no band crosses a leaf. Each sunk panel has one soft, wide light that is
+ * strongest at its top edge and stops at its gold fillet. The medallion has one soft light on its dome (the pointer
+ * moves it on desktop) and one band that crosses it three times at rest, to show that it can be pressed.
  */
-:root {
-  --ease-hinge: cubic-bezier(0.32, 1.28, 0.5, 1);
-  --ease-develop: cubic-bezier(0.19, 1, 0.22, 1);
-  --ease-lift: cubic-bezier(0.65, 0, 0.35, 1);
-  --warm-light: #ffd9a64d;
+.door-cover {
+  /* Geometry. The door height is known in CSS, so the medallion can rise by an exact distance. */
+  --cover-h: 100vh;
+  --lintel-h: clamp(84px, 14vh, 124px);
+  /* The threshold is in rem: when the guest's text is larger, the threshold grows and the door gives the room. */
+  --threshold-h: calc(15.75rem + env(safe-area-inset-bottom, 0px));
+  --door-h: calc(var(--cover-h) - var(--lintel-h) - var(--threshold-h));
+  --door-w: 100%;
+  --door-x: 0px;
+  --jamb: 6px;
+  --med: clamp(112px, min(46vw, calc(var(--door-h) * 0.42)), 204px);
+  --seal-drop: calc(var(--door-h) * 0.46);     /* lintel foot to the centre of the medallion at rest */
+  --seal-end: 0.36;                            /* its scale on the lintel */
+  --seal-rest: calc(var(--med) * 0.05);        /* lintel foot to its centre on the lintel */
+  --dolly-z: 800px;
+  /* Gold roles of a lacquer ground */
+  --g-text: var(--vang-nhat); --g-strong: var(--vang-sang); --g-soft: var(--phan-hong); --g-line: var(--vang-quy);
+  --g-line-soft: var(--vang-sang-45); --g-link: var(--vang-nhat); --g-motif: var(--vang-sang); --g-focus: var(--vang-sang);
+  --g-frame: var(--khung-vang); --g-body: var(--son-tham);
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  overflow: clip; background: none; color: var(--g-text); text-align: center;
+}
+@supports (height: 100svh) {
+  .door-cover { --cover-h: 100svh; --lintel-h: clamp(84px, 14svh, 124px); }
+}
+.door-cover[open] { display: block; }
+.door-cover:not([open]) { display: none; }
+.door-cover::backdrop { background: none; }
+.door-cover.is-leaving { opacity: 0; transition: opacity var(--dur-fade) var(--ease-out); }
+
+/* While the cover is up the page does not scroll, and a classic scrollbar leaves. The page keeps the width it has
+ * with the scrollbar (js/thiep-moi.js measures --scrollbar-w), so nothing shifts at the hand-over. */
+html.cover-on body { padding-right: var(--scrollbar-w, 0px); }
+
+.door-veil { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 60% at 50% 44%, var(--loa-1) 0%, var(--loa-2) 36%, var(--loa-3) 68%, var(--loa-4) 100%); }
+.door-scene { position: absolute; inset: 0; }
+.door-stage { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-rows: var(--lintel-h) var(--door-h) minmax(0, 1fr); }
+
+/* ---- The one button over the whole door ---- */
+.door-touch { position: absolute; z-index: 2; top: var(--lintel-h); left: var(--door-x); width: var(--door-w); height: var(--door-h); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.door-touch:focus-visible { outline: 2px solid var(--vang-sang); outline-offset: -8px; }
+
+/* ---- Lintel: a deep lacquer beam with the hoành phi ---- */
+.door-lintel {
+  position: relative; z-index: 3; display: grid; place-items: center; padding-bottom: calc(var(--med) * 0.09);
+  background:
+    linear-gradient(var(--vang-quy-55), var(--vang-quy-55)) 0 calc(100% - 5px) / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--son-tham-thap), var(--son-tham) 58%, var(--son-tham-thap));
+  border-bottom: 2px solid var(--vang-quy);
+  box-shadow: 0 6px 14px var(--bong-son-55);
+}
+.hoanh-phi {
+  position: relative; margin: 0; padding: var(--space-xs) var(--space-lg);
+  background: linear-gradient(180deg, var(--son-tham), var(--son-tham-thap));
+  box-shadow: inset 0 0 0 1px var(--vang-quy), inset 0 0 0 4px var(--son-tham-thap), inset 0 0 0 5px var(--vang-quy-55), inset 0 6px 0 var(--anh-nang-08), 0 4px 9px var(--bong-son-55);
+  color: var(--vang-sang); text-shadow: 0 1px 0 var(--son-toi);
 }
 
-/* The three prints wait flat inside the envelope pocket. */
-.popup-album {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  transform-style: preserve-3d;
+/* ---- The medallion: one whole disc. It hangs from the lintel box, so it follows the lintel in every layout ---- */
+.door-seal { position: absolute; z-index: 1; left: 50%; top: calc(100% + var(--seal-drop)); width: var(--med); height: var(--med); margin: calc(var(--med) / -2) 0 0 calc(var(--med) / -2); pointer-events: none; }
+.door-seal-disc { --size: var(--med); transition: transform var(--dur-hover) var(--ease-out); }
+.door-seal-gloss { position: absolute; inset: 1.5%; border-radius: var(--radius-round); overflow: hidden; }
+/* The light on the dome of the medallion: soft, upper left. On desktop it follows the pointer by a few pixels. */
+.door-seal-gloss::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 31% 24%, var(--anh-nang-22), var(--anh-nang-0) 44%); transform: translate(var(--gloss-shift, 0px), var(--gloss-lift, 0px)); }
+/* Paint of the medallion relief (the drawing is in index.html, in the cover). */
+.an-sang { stop-color: var(--kim-sang); }
+.an-toi { stop-color: var(--kim-6); }
+.an-0 { stop-opacity: 0; }
+.an-ranh { fill: none; stroke: var(--kim-4); stroke-opacity: 0.38; }
+.an-hat { fill: none; stroke: var(--kim-2); stroke-width: 3.1; stroke-linecap: round; stroke-dasharray: 0.01 7.5211; }
+.an-hat-toi { stroke: var(--kim-6); }
+.an-hat-sang { stroke: var(--kim-sang); }
+.an-chu-toi { fill: var(--hy-bong); }
+.an-chu-sang { fill: var(--kim-sang); }
+.door-seal-gloss::before { content: ""; position: absolute; inset-block: -10%; left: 0; width: 38%; background: var(--nen-bong); opacity: 0; transform: translateX(-130%) skewX(-12deg); }
+
+/* ---- Wall and door opening ---- */
+.door-wall { position: relative; z-index: 1; }
+.door-side { display: none; }
+.door-opening { position: absolute; top: 0; bottom: 0; left: var(--door-x); width: var(--door-w); }
+.door-jamb { position: absolute; z-index: 2; top: 0; bottom: 0; width: var(--jamb); background: linear-gradient(90deg, var(--son-tham-thap), var(--son-tham), var(--son-tham-thap)); box-shadow: inset 0 0 0 1px var(--vang-quy-55); }
+.door-jamb-left { left: 0; }
+.door-jamb-right { right: 0; }
+.door-leaf { position: absolute; top: 0; bottom: 0; width: calc(50% - var(--jamb) - 1px); }
+.door-leaf-left { left: var(--jamb); transform-origin: 0 50%; }
+.door-leaf-right { right: var(--jamb); transform-origin: 100% 50%; }
+
+/* A leaf: stiles and rails in red lacquer, three sunk panels. Light comes from the upper left. */
+.leaf-face {
+  position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-rows: 27fr 47fr 22fr; gap: var(--space-xs); padding: var(--space-sm);
+  background: var(--nen-son-canh);
+  box-shadow: inset 0 1px 0 var(--anh-nang-22), inset 0 -2px 0 var(--son-bong-34);
+}
+.door-leaf-left .leaf-face { box-shadow: inset 0 1px 0 var(--anh-nang-22), inset 0 -2px 0 var(--son-bong-34), inset 1px 0 0 var(--anh-nang-14), inset -1px 0 0 var(--vang-sang-45); }
+.door-leaf-right .leaf-face { box-shadow: inset 0 1px 0 var(--anh-nang-22), inset 0 -2px 0 var(--son-bong-34), inset 1px 0 0 var(--vang-sang-45), inset -1px 0 0 var(--son-bong-34); }
+/* The shade that grows on a leaf as it turns away from the light. */
+.leaf-face::after { content: ""; position: absolute; inset: 0; background: var(--son-bong); opacity: 0; pointer-events: none; }
+
+/* A sunk panel: the upper edge is in shade, the lower edge catches the light. Inside it, a gilded fillet around a raised
+ * field. The lacquer gloss is on the raised field only: one soft, wide light from the upper left, strongest at the top edge.
+ * The leaves of the desktop hero use the same panel (css/thiep-moi.css). */
+.door-panel {
+  position: relative; display: grid; place-items: center; min-height: 0;
+  background: var(--son-bong-12);
+  box-shadow: inset 0 2px 3px var(--bong-son-40), inset 2px 0 2px var(--son-bong-12), inset 0 -1px 0 var(--anh-nang-22), inset -1px 0 0 var(--anh-nang-08);
+}
+.door-panel::before {
+  content: ""; position: absolute; inset: 5px;
+  border: 1px solid; border-color: var(--vang-sang-75) var(--vang-quy-55) var(--vang-quy-55) var(--vang-sang-75);
+  background:
+    radial-gradient(ellipse 130% 78% at 28% 0, var(--anh-nang-14), var(--anh-nang-0) 72%),
+    linear-gradient(180deg, var(--anh-nang-08), var(--anh-nang-0) 34%);
+  box-shadow: inset 0 1px 0 var(--anh-nang-14), inset 0 -1px 0 var(--son-bong-34), 0 1px 0 var(--son-bong-34);
   pointer-events: none;
 }
-.popup-card {
-  position: absolute;
-  bottom: 16%;
-  left: 35%;
-  width: 30%;
-  margin: 0;
-  padding: 6px 6px 0;
-  background: var(--paper-light);
-  box-shadow: 3px 14px 28px var(--fold-shadow);
-  transform-origin: 50% 100%;
-  transform: translate3d(0, 30%, 0) rotateX(-86deg);
-  opacity: 0;
+.door-name { position: relative; margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: var(--text-name-door); line-height: var(--leading-name); letter-spacing: 0; color: var(--vang-sang); text-shadow: 0 1px 0 var(--son-toi); white-space: nowrap; }
+.door-panel-sprig .motif { position: relative; --size: clamp(44px, 14vw, 64px); max-height: 78%; color: var(--vang-sang); }
+
+/* The light in the seam: a hairline at rest, wide when the medallion lifts. */
+.door-seam-glow { position: absolute; z-index: 1; top: 0; bottom: 0; left: 50%; width: 8px; margin-left: calc(var(--space-2xs) * -1); background: linear-gradient(90deg, var(--anh-nang-0), var(--anh-nang-90) 50%, var(--anh-nang-0)); opacity: 0.4; transform: scaleX(0.4); pointer-events: none; }
+
+/* ---- Threshold: the facts and the three controls ---- */
+.door-threshold {
+  position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--space-xs);
+  padding: var(--space-sm) var(--gutter) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, var(--son-toi), var(--son-day) 78%);
+  border-top: 2px solid var(--vang-quy);
+  overflow: hidden auto; /* the last resort: very large text on a very short screen can still reach the skip link */
 }
-.popup-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: 50% 62%;
+/* Warm light on the sill, under the seam. */
+.door-threshold::before { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 34px; background: radial-gradient(ellipse 50% 100% at 50% 0, var(--anh-nang-42), var(--anh-nang-0) 70%); pointer-events: none; }
+/* The facts are the first thing a guest reads here: they stand clear of the button. The hint belongs to the button.
+ * The skip link is another way in, so it stands apart. */
+.cover-facts { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0 0 var(--space-sm); max-width: none; }
+.cover-facts .fact { line-height: 1.4; color: var(--vang-nhat); white-space: nowrap; }
+.cover-open { min-height: 52px; padding-inline: var(--space-xl); color: var(--vang-sang); }
+.cover-hint { min-height: 2.9em; margin: 0; max-width: 34ch; font-size: var(--text-note); line-height: 1.45; color: var(--phan-hong); text-wrap: balance; }
+.cover-skip { display: inline-flex; align-items: center; min-height: var(--target-min); margin: var(--space-2xs) 0 0; padding: 0 var(--space-md); border: 0; background: none; color: var(--vang-nhat); font-size: var(--text-note); font-weight: 500; line-height: 1.2; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+@media (hover: hover) {
+  .cover-skip:hover { color: var(--vang-sang); text-decoration-thickness: 2px; }
+  .door-touch:hover ~ .door-scene .door-seal-disc { transform: scale(1.03); }
 }
-.popup-card-front { padding-bottom: 0; }
-.popup-card figcaption {
-  padding: 6px 2px 8px;
-  color: var(--wine);
-  font-family: var(--font-display);
-  font-size: clamp(12px, 1.6vw, 17px);
-  font-style: italic;
-  line-height: 1.15;
-  text-align: center;
-}
-/* Low warm light crosses the front print once, like sun on the river. */
-.popup-card-front::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, var(--transparent) 30%, var(--warm-light) 48%, var(--glint) 52%, var(--transparent) 70%);
-  background-size: 260% 100%;
-  background-position: 120% 0;
-  mix-blend-mode: soft-light;
-  pointer-events: none;
+.door-touch:active ~ .door-scene .door-seal-disc { transform: scale(0.97); transition-duration: var(--dur-micro); }
+
+/* Short phones: a tighter sill. */
+@media (max-height: 700px) {
+  .door-cover { --threshold-h: calc(14.25rem + env(safe-area-inset-bottom, 0px)); --med: clamp(96px, min(46vw, calc(var(--door-h) * 0.42)), 204px); --seal-drop: calc(var(--door-h) * 0.5); }
+  .door-threshold { padding-top: var(--space-xs); padding-bottom: calc(var(--space-3xs) + env(safe-area-inset-bottom, 0px)); }
+  .cover-facts { margin-bottom: var(--space-xs); }
+  .cover-skip { margin-top: calc(var(--space-2xs) * -1); }
 }
 
-.envelope-overlay.is-opening .paper-envelope { transform: rotate(0) translate3d(0, 22%, 0) rotateX(16deg); }
-.envelope-overlay.is-opening .cover-heading { opacity: 0; transform: translateY(-16px); }
-.envelope-overlay.is-opening .cover-open { opacity: 0; pointer-events: none; }
-.envelope-overlay.is-opening .cover-actions p { transition: opacity 300ms ease; }
-
-.envelope-overlay.is-opening .wax-seal { animation: seal-press 760ms var(--ease-out) forwards; pointer-events: none; }
-.envelope-overlay.is-opening .envelope-flap { animation: unfold-flap 820ms 300ms var(--ease-paper) both; }
-
-.envelope-overlay.is-opening .popup-card { animation: card-rise 1050ms var(--ease-hinge) both; }
-.envelope-overlay.is-opening .popup-card img { animation: print-develop 1500ms var(--ease-develop) both; }
-.envelope-overlay.is-opening .popup-card-back { --rest: translate3d(-64%, -66%, 8px) rotate(-10deg); animation-delay: 1000ms; }
-.envelope-overlay.is-opening .popup-card-mid { --rest: translate3d(64%, -60%, 16px) rotate(9deg); animation-delay: 1150ms; }
-.envelope-overlay.is-opening .popup-card-front { --rest: translate3d(0, -76%, 30px) rotate(-1.5deg); animation-delay: 1300ms; }
-.envelope-overlay.is-opening .popup-card-back img { animation-delay: 1050ms; }
-.envelope-overlay.is-opening .popup-card-mid img { animation-delay: 1200ms; }
-.envelope-overlay.is-opening .popup-card-front img { animation-delay: 1350ms; }
-.envelope-overlay.is-opening .popup-card-front::after { animation: warm-sweep 1300ms 1900ms ease-in-out both; }
-
-/* The cover paper warms as the sunset prints develop. */
-.envelope-overlay { transition: background-color 1400ms ease; }
-.envelope-overlay.is-opening { background-color: var(--paper-warm, #f7e6d3); transition-delay: 1500ms; }
-.envelope-overlay::after {
-  content: '';
-  position: absolute;
-  inset: -20%;
-  background: radial-gradient(ellipse 55% 45% at 50% 42%, var(--warm-light), var(--transparent) 70%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1600ms 1700ms ease;
+/* Tablets upright: the same door, with larger names and a larger medallion. */
+@media (min-width: 37.5rem) and (max-width: 56.24rem) and (min-height: 480px) {
+  .door-cover { --med: clamp(112px, min(34vw, calc(var(--door-h) * 0.42)), 264px); }
+  .leaf-face { gap: var(--space-sm); padding: var(--space-md); }
+  .door-panel::before { inset: 8px; }
+  .door-name { font-size: clamp(2.4rem, 6.6vw, 3.25rem); }
+  .door-panel-sprig .motif { --size: clamp(64px, 11vw, 88px); }
 }
-.envelope-overlay.is-opening::after { opacity: 1; }
 
-/*
- * Signature move: a camera push into the front print. JS measures the print once it
- * has risen and sets --push-x/--push-y/--push-s and the transform origin; the side
- * prints fall out of focus like a shallow lens, then the sheet is lifted away.
- */
-.envelope-overlay.is-pushing .envelope-scene {
-  transform-origin: var(--push-ox, 50%) var(--push-oy, 30%);
-  transform: translate3d(var(--push-x, 0px), var(--push-y, 0px), 0) scale(var(--push-s, 1.6));
-  transition: transform 1050ms cubic-bezier(0.65, 0, 0.25, 1);
+/* ---- From 900 px: the full façade, with pillars and the couplet ---- */
+@media (min-width: 56.25rem) and (min-height: 480px) {
+  .door-cover {
+    --lintel-h: clamp(112px, 17vh, 168px);
+    --threshold-h: clamp(12rem, 23vh, 13.25rem);
+    --door-w: max(396px, min(41.6vw, calc(var(--door-h) * 1.15)));
+    --door-x: calc(50% - var(--door-w) / 2);
+    --jamb: 14px;
+    --med: clamp(170px, min(calc(var(--door-w) * 0.4), calc(var(--door-h) * 0.43)), 280px);
+    --pillar-w: clamp(120px, 9.6vw, 176px);
+  }
+  .hoanh-phi { padding: var(--space-md) 48px; font-size: clamp(1.875rem, 2.9vw, 2.625rem); }
+  .door-side { position: absolute; z-index: 2; top: 0; bottom: 0; display: flex; justify-content: flex-end; gap: 44px; width: var(--door-x); background: var(--nen-son-tham); }
+  .door-side-left { left: 0; padding: 0 44px 0 56px; box-shadow: inset -10px 0 14px -10px var(--bong-son-55); }
+  .door-side-right { right: 0; flex-direction: row-reverse; padding: 0 56px 0 44px; box-shadow: inset 10px 0 14px -10px var(--bong-son-55); }
+  .wall-panel { display: none; flex: 1; min-width: 0; margin-block: 8vh; background: var(--son-bong-12); box-shadow: inset 0 0 0 1px var(--vang-quy-55), inset 0 0 0 5px var(--son-tham), inset 0 0 0 6px var(--son-bong-34), inset 0 9px 6px -4px var(--bong-son-40); }
+  .door-pillar { position: relative; display: grid; place-items: center; flex: none; width: var(--pillar-w); border-inline: 1px solid var(--vang-quy-55); box-shadow: 8px 0 14px var(--bong-son-40), -4px 0 9px var(--bong-son-28); background:
+    linear-gradient(var(--vang-quy-55), var(--vang-quy-55)) 0 22px / 100% 1px no-repeat,
+    linear-gradient(var(--vang-quy-55), var(--vang-quy-55)) 0 28px / 100% 1px no-repeat,
+    linear-gradient(var(--vang-quy-55), var(--vang-quy-55)) 0 calc(100% - 22px) / 100% 1px no-repeat,
+    linear-gradient(var(--vang-quy-55), var(--vang-quy-55)) 0 calc(100% - 28px) / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--son-tham), var(--son-thap) 42%, var(--son-tham-thap)); }
+  /* The couplet board takes the carved voice (.carved in css/thiep-moi.css): one syllable on each line. */
+  .cau-doi { margin: 0; padding: var(--space-lg) 0; width: calc(100% - 20px); background: linear-gradient(180deg, var(--son-tham), var(--son-tham-thap)); box-shadow: inset 0 0 0 1px var(--vang-quy), inset 0 0 0 4px var(--son-tham-thap), inset 0 0 0 5px var(--vang-quy-55), 0 6px 14px var(--bong-son-55); font-size: clamp(1.1875rem, 1.6vw, 1.75rem); letter-spacing: 0.08em; text-indent: 0.08em; line-height: 1.55; color: var(--vang-sang); text-shadow: 0 1px 0 var(--son-toi); }
+  .cau-doi span { display: block; }
+  .leaf-face { gap: var(--space-sm); padding: var(--space-md); }
+  .door-panel::before { inset: 8px; }
+  .door-name { font-size: clamp(2.125rem, 3.3vw, 3rem); }
+  .door-panel-sprig .motif { --size: clamp(64px, 6vw, 88px); }
+  /* Everything on the sill is on the centre axis: the facts in one row at 24 px, the button, the hint, the skip link. */
+  .door-threshold { justify-content: safe center; padding: var(--space-xs) var(--gutter) var(--space-2xs); }
+  .cover-facts { flex-direction: row; gap: var(--space-lg); margin-bottom: var(--space-xs); }
+  .cover-facts .fact { font-size: var(--text-fact-l); line-height: 1.3; }
+  .cover-facts .fact + .fact { padding-left: var(--space-lg); border-left: 1px solid var(--vang-quy-55); }
+  .cover-hint { min-height: 0; max-width: none; margin: 0; }
+  .cover-skip { margin: calc(var(--space-2xs) * -1) 0 0; }
 }
-.envelope-overlay.is-pushing .popup-card-back,
-.envelope-overlay.is-pushing .popup-card-mid { filter: blur(5px) brightness(1.08); transition: filter 900ms ease; }
-.envelope-overlay.is-pushing .envelope-front-names,
-.envelope-overlay.is-pushing .envelope-bottom,
-.envelope-overlay.is-pushing .envelope-side { filter: blur(3px); transition: filter 900ms ease; }
-.envelope-overlay.is-pushing .cover-actions,
-.envelope-overlay.is-pushing .cover-skip { opacity: 0; transition: opacity 300ms ease; }
+@media (min-width: 75rem) and (min-height: 480px) {
+  .wall-panel { display: block; }
+}
 
-/* The sheet is lifted upward: the invitation shows from beneath, no fade. */
-.envelope-overlay.is-lifting { animation: lift-sheet 750ms var(--ease-lift) forwards; }
-.envelope-overlay.is-lifting::backdrop { background: var(--transparent); }
+/* ---- A phone in landscape: the door on the left, the facts and the controls in a right column ---- */
+@media (max-height: 479px) {
+  .door-cover {
+    --lintel-h: 60px;
+    --threshold-h: 0px;
+    --door-h: calc(var(--cover-h) - var(--lintel-h));
+    --side-w: clamp(240px, 42vw, 380px);
+    --med: min(34vh, calc(var(--side-w) * 0.4));
+    --seal-drop: calc(var(--door-h) * 0.5);
+  }
+  .door-veil { background: radial-gradient(ellipse 60% 70% at calc(var(--side-w) / 2) 50%, var(--loa-1) 0%, var(--loa-2) 36%, var(--loa-3) 68%, var(--loa-4) 100%); }
+  .door-stage { grid-template-columns: var(--side-w) minmax(0, 1fr); grid-template-rows: var(--lintel-h) minmax(0, 1fr); }
+  .door-touch { width: var(--side-w); }
+  .door-lintel { grid-column: 1; grid-row: 1; padding-bottom: var(--space-2xs); }
+  .hoanh-phi { padding: var(--space-2xs) var(--space-md); font-size: clamp(1.0625rem, 2.6vw, 1.375rem); letter-spacing: 0.16em; text-indent: 0.16em; }
+  .door-wall { grid-column: 1; grid-row: 2; }
+  .door-threshold { grid-column: 2; grid-row: 1 / -1; justify-content: safe center; padding: var(--space-sm) var(--gutter); border-top: 0; border-left: 2px solid var(--vang-quy); background: linear-gradient(180deg, var(--son-tham-thap), var(--son-toi) 60%, var(--son-day)); }
+  .door-threshold::before { left: 0; right: auto; top: 12%; bottom: 12%; width: 34px; height: auto; background: radial-gradient(ellipse 100% 50% at 0 50%, var(--anh-nang-42), var(--anh-nang-0) 70%); }
+  .cover-facts { margin-bottom: var(--space-xs); }
+  .cover-hint { min-height: 0; max-width: 40ch; margin: 0; }
+  .cover-skip { margin: 0; }
+  .leaf-face { gap: var(--space-2xs); padding: var(--space-xs); }
+  .door-name { font-size: clamp(1.5rem, 3.4vw, 1.75rem); }
+  .door-panel-sprig .motif { --size: 36px; }
+}
 
+/* =====================================================================================================
+ * THE OPENING
+ * ===================================================================================================== */
+@keyframes cover-fade-out { to { opacity: 0; } }
 @keyframes seal-press {
-  0% { transform: rotate(-8deg) scale(1); box-shadow: 2px 5px 8px var(--fold-shadow), inset 1px 2px 3px var(--seal-highlight); }
-  30% { transform: rotate(-8deg) scale(.9); box-shadow: 1px 2px 3px var(--fold-shadow), inset 1px 2px 3px var(--seal-highlight); }
-  52% { transform: translateY(-18px) rotate(4deg) scale(1.06); opacity: 1; }
-  100% { transform: translateY(70px) rotate(32deg) scale(.86); opacity: 0; }
+  0% { transform: scale(1); animation-timing-function: var(--ease-out); }
+  28% { transform: scale(0.97); animation-timing-function: var(--ease-out); }
+  64% { transform: scale(1.05); animation-timing-function: var(--ease-in-out); }
+  100% { transform: scale(1); }
 }
-@keyframes unfold-flap {
-  0% { transform: rotateX(0); z-index: 7; }
-  48% { z-index: 7; }
-  49%, 100% { z-index: 1; }
-  100% { transform: rotateX(180deg); }
+@keyframes seal-rise {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(0, calc(var(--seal-rest) - var(--seal-drop)), 0) scale(var(--seal-end)); }
 }
-@keyframes card-rise {
-  0% { opacity: 0; transform: translate3d(0, 30%, 0) rotateX(-86deg); }
-  12% { opacity: 1; }
-  100% { opacity: 1; transform: var(--rest); }
+@keyframes seal-idle {
+  0% { opacity: 0; transform: translateX(-130%) skewX(-12deg); }
+  4% { opacity: 1; }
+  18% { opacity: 1; }
+  22%, 100% { opacity: 0; transform: translateX(330%) skewX(-12deg); }
 }
-@keyframes print-develop {
-  0% { filter: blur(6px) grayscale(1) brightness(1.45) contrast(.7); }
-  100% { filter: none; }
+@keyframes seam-open { from { opacity: 0.4; transform: scaleX(0.4); } to { opacity: 1; transform: scaleX(1.8); } }
+@keyframes seam-open-3d { from { opacity: 0.4; transform: translateZ(0.5px) scaleX(0.4); } to { opacity: 1; transform: translateZ(0.5px) scaleX(1.8); } }
+@keyframes leaf-slide-left { to { transform: translateX(-101%); } }
+@keyframes leaf-slide-right { to { transform: translateX(101%); } }
+/* The hinge: the leaf swings past by 4 degrees and settles back. */
+@keyframes leaf-swing-left {
+  0% { transform: rotateY(0deg); animation-timing-function: var(--ease-door); }
+  86% { transform: rotateY(85deg); animation-timing-function: var(--ease-in-out); }
+  100% { transform: rotateY(81deg); }
 }
-@keyframes warm-sweep {
-  from { background-position: 120% 0; }
-  to { background-position: -20% 0; }
+@keyframes leaf-swing-right {
+  0% { transform: rotateY(0deg); animation-timing-function: var(--ease-door); }
+  86% { transform: rotateY(-85deg); animation-timing-function: var(--ease-in-out); }
+  100% { transform: rotateY(-81deg); }
 }
-@keyframes lift-sheet {
-  from { clip-path: inset(0 0 0 0); }
-  to { clip-path: inset(0 0 100% 0); }
-}
+@keyframes leaf-shade { to { opacity: 0.46; } }
+@keyframes door-dolly { from { transform: translateZ(0); } to { transform: translateZ(var(--dolly-z)); } }
+@keyframes door-beam { from { transform: translateZ(2px); } to { transform: translateZ(64px); } }
 
-/* After the sheet leaves, the first print "lands" as the hero portrait and the names develop. */
-.invite-revealed .hero-portrait { animation: portrait-land 1100ms var(--ease-develop) both; }
-.invite-revealed .hero-portrait img { animation: print-develop 1600ms 80ms var(--ease-develop) both; }
-.invite-revealed .hero-copy h1 { animation: names-develop 1400ms 200ms var(--ease-develop) both; }
-.invite-revealed .hero-copy > :not(h1) { animation: copy-settle 900ms 520ms var(--ease-out) both; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Idle: one gloss band crosses the medallion three times, 4.2 s apart, to show that it can be pressed. */
+  .door-cover[open]:not(.is-opening) .door-seal-gloss::before { animation: seal-idle 4200ms 1400ms linear 3 both; }
 
-@keyframes portrait-land {
-  0% { transform: translate3d(0, -36px, 0) rotate(-4deg) scale(1.05); }
-  100% { transform: none; }
-}
-@keyframes names-develop {
-  0% { filter: blur(10px); opacity: .2; letter-spacing: .06em; }
-  100% { filter: none; opacity: 1; letter-spacing: normal; }
-}
-@keyframes copy-settle {
-  0% { opacity: 0; transform: translateY(10px); }
-  100% { opacity: 1; transform: none; }
-}
+  /* --- The simple opening: the medallion rises whole, the leaves slide apart, the cover fades (js adds .is-leaving) --- */
+  .door-cover.is-opening .door-seal { animation: seal-rise var(--dur-lift) var(--dur-micro) var(--ease-lift) both; }
+  .door-cover.is-opening .door-seal-disc { animation: seal-press 430ms linear both; transition: none; }
+  .door-cover.is-opening .door-seam-glow { animation: seam-open 540ms 160ms var(--ease-out) both, cover-fade-out 300ms 700ms ease forwards; }
+  .door-cover.is-opening .door-leaf { will-change: transform; }
+  .door-cover.is-opening .door-leaf-left { animation: leaf-slide-left 900ms 560ms var(--ease-door) both; }
+  .door-cover.is-opening .door-leaf-right { animation: leaf-slide-right 900ms 630ms var(--ease-door) both; }
+  .door-cover.is-opening .door-veil { will-change: opacity; animation: cover-fade-out 700ms 1000ms var(--ease-glare) both; }
+  .door-cover.is-opening .door-touch { cursor: default; }
 
-@media (max-width: 760px) {
-  .popup-card { width: 34%; left: 33%; bottom: 14%; padding: 4px 4px 0; }
-  .envelope-overlay.is-opening .popup-card-back { --rest: translate3d(-58%, -62%, 8px) rotate(-10deg); }
-  .envelope-overlay.is-opening .popup-card-mid { --rest: translate3d(58%, -56%, 16px) rotate(9deg); }
-  .envelope-overlay.is-opening .popup-card-front { --rest: translate3d(0, -72%, 30px) rotate(-1.5deg); }
-  .popup-card figcaption { padding: 4px 2px 6px; font-size: 12px; }
-}
-@media (max-height: 600px) and (min-width: 600px) {
-  .popup-card { bottom: 4%; }
+  /* --- The full opening. Depth order comes from small translateZ steps; the stage, the wall and the opening keep 3D --- */
+  @supports (transform-style: preserve-3d) {
+    .door-cover.is-3d.is-opening .door-scene { perspective: 1100px; perspective-origin: 50% 46%; }
+    .door-cover.is-3d.is-opening .door-stage { transform-style: preserve-3d; will-change: transform; animation: door-dolly 1100ms 1500ms var(--ease-dolly) both; }
+    .door-cover.is-3d.is-opening .door-wall,
+    .door-cover.is-3d.is-opening .door-opening { transform-style: preserve-3d; }
+    .door-cover.is-3d.is-opening .door-seam-glow { animation-name: seam-open-3d, cover-fade-out; }
+    .door-cover.is-3d.is-opening .door-side { transform: translateZ(1px); }
+    .door-cover.is-3d.is-opening .door-jamb { transform: translateZ(1.5px); }
+    /* The lintel and the threshold leave faster than the wall: two speeds. The medallion rides on the lintel. */
+    .door-cover.is-3d.is-opening .door-lintel,
+    .door-cover.is-3d.is-opening .door-threshold { will-change: transform; animation: door-beam 1100ms 1500ms var(--ease-dolly) both; }
+    /* The leaves fade while the view passes between them, so nothing is cut when the dialog closes at 2600 ms. */
+    .door-cover.is-3d.is-opening .door-leaf-left { animation: leaf-swing-left 1300ms 560ms both, cover-fade-out 260ms 2300ms var(--ease-in-out) forwards; }
+    .door-cover.is-3d.is-opening .door-leaf-right { animation: leaf-swing-right 1300ms 630ms both, cover-fade-out 260ms 2300ms var(--ease-in-out) forwards; }
+    .door-cover.is-3d.is-opening .leaf-face::after { animation: leaf-shade 1000ms 620ms var(--ease-in) both; }
+    .door-cover.is-3d.is-opening .door-veil { animation: cover-fade-out 1100ms 1150ms var(--ease-glare) both; }
+    .door-cover.is-3d.is-opening .door-threshold > * { animation: cover-fade-out 200ms 1350ms ease both; }
+    /* The medallion fades, whole, before the lintel carries it to the edge of the view. */
+    .door-cover.is-3d.is-opening .door-seal { animation: seal-rise var(--dur-lift) var(--dur-micro) var(--ease-lift) both, cover-fade-out 260ms 1500ms var(--ease-in) forwards; }
+  }
 }

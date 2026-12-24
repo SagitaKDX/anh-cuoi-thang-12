@@ -1,195 +1,78 @@
-/* Scroll choreography is an enhancement: all content is readable without JavaScript. */
-.js.motion-ready.scroll-moments-ready {
-  --scroll-lift: 16px;
-  --scroll-paper-depth: 900px;
-  --scroll-reveal-ease: var(--ease-out);
+/* scroll-moments.css: the base states of the motion verbs. js/scroll-moments.js adds .is-shown once per element.
+ *
+ * Markup opts in with data-verb. The final state is the default CSS state. The hidden start states exist only under
+ * html.js.moments (the engine sets .moments when it runs), and only on a screen. With scripting off, with a script that did not
+ * load, with prefers-reduced-motion: reduce, or on paper, nothing below applies and every piece is in place at once.
+ *   data-verb="hinge"   lacquer pieces. Swings in about an edge: data-hinge="left" (default), "right" or "top".
+ *   data-verb="polish"  photographs. Put it on the element that clips the image: an amber veil clears and one gloss band crosses.
+ *   data-verb="gild"    gold text on lacquer. Arrives in three steps.
+ *   data-verb="stamp"   seals and the Song Hỷ print. Scale 1.08 to 1 with opacity.
+ *   data-verb="leaf"    yesterday's calendar leaf (aria-hidden, position: absolute over today's leaf). It shows only until it has
+ *                       torn away; its final state is visibility: hidden. Do not set visibility on it in a section stylesheet.
+ * The script adds .is-done when the animation of an element has ended.
+ * Siblings that share a verb start one after another: the script sets --i (0, 1, 2 ...) on each.
+ * Text on paper takes no verb.
+ */
+[data-verb="leaf"] { visibility: hidden; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* hinge */
+  html.js.moments [data-verb="hinge"] { --hinge-turn: -68deg; transform-origin: 0 50%; }
+  html.js.moments [data-verb="hinge"][data-hinge="right"] { --hinge-turn: 68deg; transform-origin: 100% 50%; }
+  html.js.moments [data-verb="hinge"][data-hinge="top"] { transform-origin: 50% 0; }
+  html.js.moments [data-verb="hinge"]:not(.is-shown) { opacity: 0; transform: perspective(900px) rotateY(var(--hinge-turn)); }
+  html.js.moments [data-verb="hinge"][data-hinge="top"]:not(.is-shown) { transform: perspective(900px) rotateX(-68deg); }
+  html.js.moments [data-verb="hinge"].is-shown { animation: verb-hinge var(--dur-hinge) var(--ease-out) calc(var(--i, 0) * var(--gap-hinge)) both; }
+  html.js.moments [data-verb="hinge"][data-hinge="top"].is-shown { animation-name: verb-hinge-top; }
+
+  /* polish */
+  html.js.moments [data-verb="polish"] { position: relative; overflow: hidden; }
+  html.js.moments [data-verb="polish"]::after { content: ""; position: absolute; inset: 0; background: var(--mai-lo); opacity: 0; pointer-events: none; }
+  html.js.moments [data-verb="polish"]:not(.is-shown)::after { opacity: 0.8; }
+  html.js.moments [data-verb="polish"]::before { content: ""; position: absolute; z-index: 1; inset-block: -10%; left: 0; width: 40%; background: var(--nen-bong); opacity: 0; transform: translateX(-120%) skewX(-8deg); pointer-events: none; }
+  html.js.moments [data-verb="polish"].is-shown::after { animation: verb-veil var(--dur-polish) var(--ease-develop) calc(var(--i, 0) * var(--gap-hinge)) both; }
+  html.js.moments [data-verb="polish"].is-shown::before { animation: verb-gloss var(--dur-gloss) var(--ease-in-out) calc(var(--dur-long) + var(--i, 0) * var(--gap-hinge)) both; }
+
+  /* gild */
+  html.js.moments [data-verb="gild"]:not(.is-shown) { opacity: 0; }
+  html.js.moments [data-verb="gild"].is-shown { animation: verb-gild var(--dur-gild) steps(3, end) calc(var(--i, 0) * var(--gap-gild)) both; }
+
+  /* stamp */
+  html.js.moments [data-verb="stamp"]:not(.is-shown) { opacity: 0; transform: scale(1.08); }
+  html.js.moments [data-verb="stamp"].is-shown { animation: verb-stamp var(--dur-short) var(--ease-out) calc(var(--i, 0) * var(--gap-gild)) both; }
+
+  /* At rest: the animation leaves with .is-done, so no lacquer piece or text keeps a 3D layer. */
+  html.js.moments :is([data-verb="hinge"], [data-verb="gild"], [data-verb="stamp"]).is-shown.is-done { animation: none; }
+  /* A piece that was in view before the engine started was already seen: it takes no entrance (js/scroll-moments.js). */
+  html.js.moments .is-seen[data-verb], html.js.moments .is-seen[data-verb]::before, html.js.moments .is-seen[data-verb]::after { animation: none; }
+
+  /* leaf */
+  html.js.moments [data-verb="leaf"]:not(.is-done) { visibility: visible; transform-origin: 50% 0; }
+  html.js.moments [data-verb="leaf"].is-shown { animation: verb-leaf var(--dur-lift) var(--ease-in) both; pointer-events: none; }
 }
 
-.js.motion-ready.scroll-moments-ready .scroll-heading {
-  opacity: .5;
-  transform: translate3d(0, var(--scroll-lift), 0);
-  transition: opacity 360ms ease, transform 520ms var(--scroll-reveal-ease);
+@keyframes verb-hinge {
+  from { opacity: 0; transform: perspective(900px) rotateY(var(--hinge-turn)); }
+  30% { opacity: 1; }
+  72% { transform: perspective(900px) rotateY(calc(var(--hinge-turn) / -17)); }
+  to { opacity: 1; transform: perspective(900px) rotateY(0deg); }
 }
-
-.js.motion-ready.scroll-moments-ready .scroll-heading.is-scroll-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+@keyframes verb-hinge-top {
+  from { opacity: 0; transform: perspective(900px) rotateX(-68deg); }
+  30% { opacity: 1; }
+  72% { transform: perspective(900px) rotateX(4deg); }
+  to { opacity: 1; transform: perspective(900px) rotateX(0deg); }
 }
-
-.js.motion-ready.scroll-moments-ready .scroll-chapter {
-  opacity: .56;
-  transform: perspective(var(--scroll-paper-depth)) translate3d(0, 20px, 0) rotateX(-7deg);
-  transform-origin: center top;
-  transition:
-    opacity 320ms ease var(--moment-delay, 0ms),
-    transform 520ms var(--scroll-reveal-ease) var(--moment-delay, 0ms);
+@keyframes verb-veil { from { opacity: 0.8; } to { opacity: 0; } }
+@keyframes verb-gloss {
+  from { opacity: 0; transform: translateX(-120%) skewX(-8deg); }
+  20%, 80% { opacity: 1; }
+  to { opacity: 0; transform: translateX(320%) skewX(-8deg); }
 }
-
-.js.motion-ready.scroll-moments-ready .scroll-chapter.is-scroll-visible {
-  opacity: 1;
-  transform: perspective(var(--scroll-paper-depth)) translate3d(0, 0, 0) rotateX(0deg);
-}
-
-/* Only the date's paper plane moves. The live countdown stays on its original baseline. */
-.js.motion-ready.scroll-moments-ready .scroll-date-plane {
-  position: relative;
-  isolation: isolate;
-  transform: perspective(var(--scroll-paper-depth)) translate3d(0, var(--date-lift, 18px), 0) rotateX(var(--date-fold-angle, 12deg));
-  transform-origin: center top;
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-date-plane::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -20px -24px;
-  border: 1px solid var(--line);
-  background: var(--paper-light);
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-date-plane.is-scroll-tracking {
-  will-change: transform;
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row {
-  position: relative;
-  border-top-color: var(--transparent);
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  inset-inline: 0;
-  height: 1px;
-  background: var(--light-line);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 540ms var(--scroll-reveal-ease) var(--moment-delay, 0ms);
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row > time,
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row > div {
-  opacity: .7;
-  transition:
-    opacity 280ms ease var(--moment-delay, 0ms),
-    transform 440ms var(--scroll-reveal-ease) var(--moment-delay, 0ms);
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row > time {
-  transform: translate3d(-10px, 0, 0);
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row > div {
-  transform: translate3d(0, 10px, 0);
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row.is-scroll-visible::before {
-  transform: scaleX(1);
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row.is-scroll-visible > time,
-.js.motion-ready.scroll-moments-ready .scroll-timeline-row.is-scroll-visible > div {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-.scroll-reading-progress {
-  display: none;
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-reading-progress {
-  position: fixed;
-  z-index: 12;
-  top: calc(50% - 64px);
-  right: 18px;
-  display: block;
-  width: 1px;
-  height: 128px;
-  background: var(--line);
-  pointer-events: none;
-  opacity: .8;
-}
-
-.js.motion-ready.scroll-moments-ready .scroll-reading-progress > span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--wine);
-  transform: scaleY(var(--reading-progress, 0));
-  transform-origin: center top;
-}
-
-.js.motion-ready.scroll-moments-ready .modal-open .scroll-reading-progress {
-  opacity: 0;
-}
-
-@media (max-width: 760px) {
-  .js.motion-ready.scroll-moments-ready {
-    --scroll-lift: 12px;
-  }
-
-  .js.motion-ready.scroll-moments-ready .scroll-chapter {
-    transform: perspective(var(--scroll-paper-depth)) translate3d(0, 14px, 0) rotateX(-5deg);
-  }
-
-  .js.motion-ready.scroll-moments-ready .scroll-chapter.is-scroll-visible {
-    transform: perspective(var(--scroll-paper-depth)) translate3d(0, 0, 0) rotateX(0deg);
-  }
-
-  .js.motion-ready.scroll-moments-ready .scroll-date-plane::before {
-    inset: -16px;
-  }
-
-  .js.motion-ready.scroll-moments-ready .scroll-reading-progress {
-    top: calc(50% - 52px);
-    right: auto;
-    left: 2px;
-    height: 104px;
-    opacity: .65;
-  }
-}
-
-/* The same static end state applies to a live preference change and printing. */
-.js.motion-ready.scroll-moments-ready.scroll-motion-reduced .scroll-heading,
-.js.motion-ready.scroll-moments-ready.scroll-motion-reduced .scroll-chapter,
-.js.motion-ready.scroll-moments-ready.scroll-motion-reduced .scroll-date-plane,
-.js.motion-ready.scroll-moments-ready.scroll-motion-reduced .scroll-timeline-row > time,
-.js.motion-ready.scroll-moments-ready.scroll-motion-reduced .scroll-timeline-row > div {
-  opacity: 1;
-  transform: none;
-  transition: none;
-  will-change: auto;
-}
-
-.js.motion-ready.scroll-moments-ready.scroll-motion-reduced .scroll-timeline-row::before {
-  transform: none;
-  transition: none;
-}
-
-.js.motion-ready.scroll-moments-ready.scroll-motion-reduced .scroll-reading-progress {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce), print {
-  .js.motion-ready.scroll-moments-ready .scroll-heading,
-  .js.motion-ready.scroll-moments-ready .scroll-chapter,
-  .js.motion-ready.scroll-moments-ready .scroll-date-plane,
-  .js.motion-ready.scroll-moments-ready .scroll-timeline-row > time,
-  .js.motion-ready.scroll-moments-ready .scroll-timeline-row > div {
-    opacity: 1;
-    transform: none;
-    transition: none;
-    will-change: auto;
-  }
-
-  .js.motion-ready.scroll-moments-ready .scroll-timeline-row::before {
-    transform: none;
-    transition: none;
-  }
-
-  .js.motion-ready.scroll-moments-ready .scroll-date-plane::before,
-  .js.motion-ready.scroll-moments-ready .scroll-reading-progress {
-    display: none;
-  }
+@keyframes verb-gild { from { opacity: 0; } to { opacity: 1; } }
+@keyframes verb-stamp { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+@keyframes verb-leaf {
+  from { opacity: 1; transform: perspective(700px) rotateX(0deg) translateY(0); }
+  45% { opacity: 1; transform: perspective(700px) rotateX(38deg) translateY(-6%); }
+  to { opacity: 0; transform: perspective(700px) rotateX(64deg) translateY(-42%); }
 }
