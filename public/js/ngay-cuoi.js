@@ -1,6 +1,6 @@
 // ngay-cuoi.js: the countdown to the wedding time, 17:00 on 03/01/2027 in Việt Nam.
 // Once a second it writes #cd-days, #cd-hours, #cd-mins and #cd-secs. The figures change with no animation.
-// From 17:00 it writes zeros and #cd-done says that the wedding is taking place; from 19:30 (the end in le-thanh-hon.ics) it
+// From 17:00 the figures leave and #cd-done says that the wedding is taking place; from 19:30 (the end in le-thanh-hon.ics) it
 // says that the wedding has taken place, and the timer stops.
 // The block (.dem-nguoc-cot) is hidden in the markup and shows after the first count, so false figures never show.
 // Every tick reads the clock through Date.now(), so a test can replace Date.now and wait one second.
@@ -11,6 +11,7 @@ const AFTER = 'Hôn lễ đã diễn ra. Xin cảm ơn quý khách.';
 const cells = ['cd-days', 'cd-hours', 'cd-mins', 'cd-secs'].map((id) => document.getElementById(id));
 const doneNote = document.getElementById('cd-done');
 const block = doneNote?.closest('.dem-nguoc-cot');
+const figures = block?.querySelector('.countdown');
 let timer = 0;
 
 // The days, hours, minutes and seconds from `now` to `target` (both in milliseconds). Never below zero.
@@ -36,6 +37,7 @@ function render() {
     if (doneNote.textContent !== line) doneNote.textContent = line;
     doneNote.hidden = now < TARGET;
   }
+  if (figures) figures.hidden = now >= TARGET;
   if (block) block.hidden = false;
   const over = now >= END;
   if (over) stop();

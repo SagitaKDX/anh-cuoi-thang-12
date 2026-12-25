@@ -4,4 +4,4 @@ The thin icons were downloaded from the official [phosphor-icons/core](https://g
 
 SVG paths are unmodified, with `currentColor` retained. Icons are used under the MIT license included in `LICENSE`.
 
-`song-hy.svg` is not a Phosphor icon. It is the site icon: the Song Hỷ glyph of this invitation (`#song-hy` in `index.html`) in gold on a red square.
+`song-hy.svg` is not a Phosphor icon. It is the site icon: the Song Hỷ glyph of this invitation (`#hy-hinh` in `index.html`) in gold on a red square.

@@ -29,4 +29,6 @@ if (typeof dialog.showModal === 'function') {
     // Safari does not focus a button on a tap, so the dialog cannot return the focus by itself.
     opener.focus({ preventScroll: true });
   });
+} else {
+  opener.hidden = true;   // an old browser without <dialog>: the note under the button says everything
 }

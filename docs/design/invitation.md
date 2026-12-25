@@ -27,7 +27,7 @@ The block "Light" holds the gradient stops. The number in a name is the opacity 
 ## Type
 
 - Cormorant Garamond: italic for names and headings, letterspaced capitals for labels.
-- Be Vietnam Pro: body text, facts, form. Body text is 16 px or more on phones. Notes are 15 px.
+- Be Vietnam Pro: body text, facts, form. Body text is 16 px or more on phones. Notes are 16 px.
 - All numerals are lining. Use Be Vietnam Pro where "00" can read as "oo".
 - `fonts/fonts.css` keeps the Vietnamese letters out of the latin-ext ranges, so a Vietnamese guest does not load those files.
 
@@ -38,7 +38,7 @@ The cover is the wide river photograph at dusk, with the names in its sky and on
 1. The camera walks towards the couple and dusk turns to day.
 2. A beam of low sun crosses the lens. Behind it stands the close embrace, still soft.
 3. Focus arrives on the faces. Ivory mist rises.
-4. The names, the date and the button follow one another. The seal is pressed last.
+4. The names, the date and the button follow one another. On wide screens the seal is pressed last. Phones show no seal in the hero, because the header has one.
 
 `--film` is the length of the film. The animation `cover-clock` ends it, so do not remove it.
 
@@ -49,18 +49,20 @@ The cover is the wide river photograph at dusk, with the names in its sky and on
 | Hero | the embrace, the stepped names on its melt | photograph |
 | `#families` | the invitation sheet with the large Song Hỷ and the painted trầu cau | paper, frond shadow |
 | Date | the month in window light, one brushed ring around the 3 | light |
-| `#celebration` | the place name in the sky over the river, then the evening on one gold line | photograph |
-| Story | the bouquet of the day the families met; the open chapter lies on a sheet | photograph, paper |
+| `#celebration` | the place name in a low sun, then the evening on one gold line | light |
+| Story | the large title over the bouquet of the day the families met, then four chapters on the page | photograph |
 | `#album` | three photographs, each at its own size | photographs |
-| `#rsvp` | one sheet on the bank of the river | photograph, paper |
+| `#rsvp` | one sheet, with a small print of the flowers under its edge | paper, frond shadow |
 | `#wishes` | ruled leaves, one wish on each | paper, frond shadow |
 | Footer | the ridge sinks into the night, the seal, the thanks | photograph, dusk |
 
-The celebration picture is mirrored, so that it does not repeat the ridge of the album.
+The river photograph appears on the cover, in the album and, as a ridge only, in the footer. Do not add it to another section.
+
+The red bar is only for "Xác nhận tham dự" and the submit button. Other buttons use `.btn-line`.
 
 ## Breakpoints
 
-- Phone first. 600 px: names side by side on the sheet, larger sky in the footer. 700 px: sheet padding. 900 px: page layout.
+- Phone first. 600 px: the names stand on one line of the sheet and the trầu cau stands above them; larger sky in the footer. 700 px: sheet padding. 900 px: page layout.
 - 1200 px: the couplet stands beside the sheet.
 - The cover and the hero use `(min-width: 600px) and (min-aspect-ratio: 1/1)` for the wide layout. The image preload and the `sizes` attributes use the same query. Change them together.
 
@@ -68,6 +70,12 @@ The celebration picture is mirrored, so that it does not repeat the ridge of the
 
 - The page starts open, without cover and without music, in three cases: a URL hash, sessionStorage `thiep-da-mo`, or no JavaScript.
 - No request goes to another host before the guest taps. Music starts only after an opening tap or a press of the music button. Skip, Escape and replay start none.
+- The header has no ground over the footer (`is-dusk`). It turns to cream on night when the words of the footer pass under it (`is-night`).
+- The countdown leaves at the start of the ceremony. One line takes its place.
+- The music line shows after the film. It leaves after some seconds or when the guest scrolls.
+- "Gửi câu trả lời qua tin nhắn" opens the share sheet of the phone. Without a share sheet it copies the text. The page itself sends nothing.
+- `index.html` links `tokens.css` and `base.css` before `thiep-moi.css`. There is no `@import`.
+- iOS 15 has no `dialog` before 15.4 and no `overflow: clip` before 16. Keep `dialog:not([open]) { display: none; }` and the `overflow: hidden` line before each `overflow: clip`.
 - A reply and a wish stay on the device of the guest. The page says so in every place where it matters.
 - The start states of the reveals exist only under `html.js.moments`. With reduced motion there are plain fades and no ambient motion.
 - Motion uses transform and opacity only. Arrivals take 0.9 to 1.8 s. Nothing bounces, snaps or flashes.

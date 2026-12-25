@@ -28,6 +28,8 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 button { cursor: pointer; }
 button, a, summary, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
+/* A browser without <dialog> (iOS 15.0 to 15.3) would show a closed dialog over the page. */
+dialog:not([open]) { display: none; }
 ::selection { background: var(--foil-light); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 #invitation:focus-visible, [tabindex="-1"]:focus-visible { outline: none; }
@@ -66,7 +68,7 @@ html.cover-pending body > :not(dialog) { visibility: hidden; }
 .label-foil::before, .label-foil::after { content: ''; flex: 0 1 34px; height: 1px; background: linear-gradient(90deg, var(--foil-0), var(--line) 70%); }
 .label-foil::after { transform: scaleX(-1); margin-left: var(--track-caps); }
 
-/* The section heading: a label (only where the text has one) and an italic heading. A second line steps to the right:
+/* The section heading: a label (only where the text has one) and an italic heading. In the album a second line steps to the right:
  * <h2 class="title title-step">Những khoảnh khắc <span>mình giữ lại.</span></h2> */
 .title-step > span { display: block; padding-left: 1.1em; }
 
@@ -92,17 +94,19 @@ html.cover-pending body > :not(dialog) { visibility: hidden; }
 /* The primary action: one brush stroke of vermilion. <a class="btn"> or <button class="btn"> */
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
-  min-width: 236px; min-height: 52px; padding: var(--space-sm) 36px var(--space-sm); border: 0; border-radius: var(--radius);
+  min-width: min(236px, 100%); max-width: 100%; min-height: 52px; padding: var(--space-sm) 36px var(--space-sm); border: 0; border-radius: var(--radius);
   /* The plain red lies inside the stroke: it shows only when the picture does not load, so the words stay readable. */
   background: url(../art/ink-bar.webp) center / 100% 100% no-repeat, linear-gradient(var(--son), var(--son)) center / calc(100% - 20px) calc(100% - 14px) no-repeat; color: var(--cream);
   font: 500 1rem/1.35 var(--sans); letter-spacing: .01em; text-align: center; text-decoration: none;
   transition: transform .9s var(--settle);
 }
+/* The second action: the same shape as one gold hairline, no ink. */
+.btn-line { border: 1px solid var(--line); background: none; color: var(--fg); }
 .btn:active { transform: scale(.98); }
 /* It cannot be pressed yet: no ink, only the words over a thin gold line. */
 .btn:disabled { background: linear-gradient(var(--line), var(--line)) 50% 100% / 60% 1px no-repeat; color: var(--fg-soft); cursor: not-allowed; transform: none; }
 @media (hover: hover) { .btn:hover:not(:disabled) { transform: scale(1.015); } }
-@media (min-width: 900px) { .btn { min-width: 252px; min-height: 52px; } }
+@media (min-width: 900px) { .btn { min-width: 252px; } }
 
 /* The quiet action: text with a gold line under it. <a class="link"> or <button class="link"> */
 .link {

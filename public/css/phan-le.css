@@ -1,6 +1,6 @@
 /* phan-le.css: the invitation sheet (#families), the date, the celebration (#celebration). Direction C, "Nắng cuối ngày".
  * It builds on tokens.css and base.css (.paper .label .title .btn .link .foil .frond) and does not redefine them.
- * Art of this file: art/le-vong (the brushed ring), art/le-nang-cua (light through a window), art/le-chieu-* (the river, no people).
+ * Art of this file: art/le-vong (the brushed ring), art/le-nang-cua (light through a window).
  * js/ngay-cuoi.js uses .dem-nguoc-cot, #cd-days, #cd-hours, #cd-mins, #cd-secs and #cd-done. */
 
 /* ---------- The invitation sheet ---------- */
@@ -13,7 +13,7 @@
 .thiep-ten { font-size: var(--text-person); line-height: 1.15; letter-spacing: var(--track-display); color: var(--son); }
 .thiep-vai { margin-top: var(--space-xs); font-weight: 500; line-height: 1.65; }
 .thiep-que { line-height: 1.65; color: var(--ink-soft); }
-.thiep-to .trau-cau { margin: 28px auto var(--space-lg); padding-left: var(--space-xs); }
+.thiep-to .trau-cau { margin: 28px auto var(--space-lg); }
 .thiep-vach { margin-block: 48px 48px; }
 .thiep-loi { max-width: 19.5em; margin: var(--space-md) auto 0; text-wrap: balance; }
 .thiep-luc { margin: 32px auto; font: 500 clamp(1.4rem, 6.4vw, 1.62rem)/1.42 var(--serif); }
@@ -31,9 +31,13 @@
   .thiep { padding-inline: 40px; }
   .thiep-to { max-width: 960px; }
   .thiep-to .frond { right: -70px; }
-  .thiep-doi { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: var(--space-md); align-items: center; margin-top: 56px; }
-  .thiep-to .trau-cau { --size: clamp(150px, 21vw, 236px); margin: 0 auto; padding-left: 0; }
-  .thiep-ten { font-size: clamp(1.75rem, 3.7vw, 3rem); white-space: nowrap; }
+  /* The sprig stands on the centre axis; under it the two names share one line, with a short gold line between them. */
+  .thiep-doi { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); column-gap: 28px; margin-top: 40px; }
+  .thiep-to .trau-cau { --size: 164px; grid-area: 1 / 1 / auto / -1; margin: 0 auto var(--space-md); }
+  .thiep-nguoi { grid-area: 2 / 1; }
+  .thiep-nguoi:last-child { grid-column: 3; }
+  .thiep-doi::after { content: ''; grid-area: 2 / 2; align-self: start; height: 1px; margin-top: calc(clamp(1.62rem, 3.7vw, 2.75rem) * .66); background: var(--foil); }
+  .thiep-ten { font-size: clamp(1.62rem, 3.7vw, 2.75rem); white-space: nowrap; }
   .thiep-loi { max-width: 34em; }
 }
 @media (min-width: 900px) {
@@ -62,22 +66,22 @@
 .ngay { position: relative; overflow-x: clip; padding-block: 72px 56px; }
 @supports not (overflow: clip) { .ngay { overflow: hidden; } }
 .ngay-khung { position: relative; }
-.ngay-tua { position: relative; z-index: 1; }   /* the window light lies on the wall, under the words */
-.thang { position: relative; margin-top: 56px; text-align: center; }
+.ngay-tua { position: relative; z-index: 1; text-align: center; }   /* the window light lies on the wall, under the words */
+.thang { position: relative; margin-top: 32px; text-align: center; }
 /* Late light through a window: the sun moves, so the light drifts very slowly over the wall */
 .nang-cua { position: absolute; left: 50%; top: 50%; width: 640px; height: 800px; margin: -432px 0 0 -332px; background: url(../art/le-nang-cua.webp) center / 100% 100%; pointer-events: none; }
 .thang-ten { position: relative; }
 .thang-lich { position: relative; margin-top: var(--space-lg); }
-.thang-hang { display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; }
+.thang-hang { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.18fr); align-items: center; }   /* room for the ring */
 .thang-hang > span { position: relative; display: grid; place-items: center; height: 56px; font: 500 1.5rem/1 var(--serif); }
 .thang-thu > span { height: 40px; font: 400 var(--text-note)/1 var(--sans); color: var(--ink-soft); }
 .thang-thu > span:last-child { color: var(--son); }
 .thang-hang > .ngay-3 { z-index: 1; }
-.ngay-3 > b { position: relative; font: 600 2.15rem/1 var(--serif); color: var(--son); }
+.ngay-3 > b { position: relative; font: 600 2rem/1 var(--serif); color: var(--son); }
 
 /* The ring. At rest it is one picture. While it is drawn, two half windows each hold a half that turns; the picture inside turns
  * back by the same angle, so the ink stands still and only its length grows. */
-.vong { --half: calc(var(--vong, 76px) / 2); position: absolute; left: calc(50% - var(--half) + var(--lech, 3px)); top: calc(50% - var(--half)); width: var(--vong, 76px); height: var(--vong, 76px); background: url(../art/le-vong.webp) center / 100% 100%; pointer-events: none; }
+.vong { --half: calc(var(--vong, 66px) / 2); position: absolute; left: calc(50% - var(--half) + var(--lech, 1px)); top: calc(50% - var(--half)); width: var(--vong, 66px); height: var(--vong, 66px); background: url(../art/le-vong.webp) center / 100% 100%; pointer-events: none; }
 .vong-nua { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) {
   .nang-cua { animation: nang-troi 28s var(--breath) infinite alternate; }
@@ -107,11 +111,12 @@
 .countdown strong { display: block; font: 500 2.75rem/1.05 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
 .countdown span { display: block; margin-top: var(--space-2xs); font-size: var(--text-note); line-height: 1.5; color: var(--ink-soft); font-variant-numeric: lining-nums tabular-nums; }
 .dem-nguoc-xong { margin: 20px auto 0; text-wrap: balance; }
-.ngay-luu { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); margin-top: 40px; scroll-margin-top: 40vh; }
+.ngay-luu { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); margin-top: 32px; scroll-margin-top: 40vh; }
 
-@media (max-width: 379px) { .vong { --vong: 70px; } }
+@media (max-width: 379px) { .vong { --vong: 62px; } }
 @media (min-width: 600px) {
   .thang { max-width: 620px; margin-inline: auto; }
+  .thang-hang { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .thang-hang > span { height: 68px; font-size: 1.8rem; }
   .thang-thu > span { font: 400 var(--text-note)/1 var(--sans); }
   .ngay-3 > b { font-size: 2.6rem; }
@@ -120,33 +125,36 @@
 }
 @media (min-width: 900px) {
   .ngay { padding-block: 120px 72px; }
-  .ngay-khung { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 72px; }
-  .ngay-tua { grid-area: 1 / 1; align-self: end; }
-  .thang { grid-area: 1 / 2 / -1 / 2; max-width: none; margin: 0; }
-  .ngay-luc { grid-area: 2 / 1; margin-top: 40px; text-align: left; }
-  .ngay-gio { justify-content: flex-start; font-size: 1.9rem; }
+  .ngay-khung { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr auto auto auto 1.2fr; column-gap: 72px; }
+  .ngay-tua { grid-area: 1 / 2; }
+  .thang { grid-area: 2 / 2 / -1 / 2; max-width: none; margin: 36px 0 0; }
+  .ngay-luc { grid-area: 3 / 1; margin-top: 0; text-align: left; }
+  .ngay-gio { justify-content: flex-start; font-size: 2.3rem; }
   .ngay-am { font-size: 1.45rem; }
-  .dem-nguoc-cot { grid-area: 3 / 1; text-align: left; }
+  .dem-nguoc-cot { grid-area: 4 / 1; text-align: left; }
   .countdown { grid-template-columns: repeat(4, auto); justify-content: start; column-gap: 40px; max-width: none; margin: 0; }
   .countdown strong { font-size: 3.3rem; }
   .dem-nguoc-xong { margin-inline: 0; }
-  .ngay-luu { grid-area: 4 / 1; flex-direction: row; flex-wrap: wrap; column-gap: 32px; }
+  .ngay-luu { grid-area: 5 / 1; flex-direction: row; flex-wrap: wrap; column-gap: 32px; }
   .nang-cua { width: 1000px; height: 1120px; margin: -592px 0 0 -520px; }
   .thang-lich { margin-top: 32px; }
   .thang-hang > span { height: clamp(72px, 7vw, 92px); font-size: 2.05rem; }
   .thang-thu > span { height: 48px; font-size: 1rem; }
   .ngay-3 > b { font-size: 3.1rem; }
-  .vong { --vong: 132px; }
+  .vong { --vong: 114px; }
 }
 
 /* ---------- The celebration ---------- */
 .tiec { position: relative; overflow: hidden; overflow: clip; padding-bottom: 72px; }
-.tiec-chieu { position: relative; height: 600px; }
-.tiec-anh { position: absolute; inset: 0; -webkit-mask: linear-gradient(transparent, var(--mask) 34%, var(--mask) 74%, transparent); mask: linear-gradient(transparent, var(--mask) 34%, var(--mask) 74%, transparent); }
-.tiec-anh > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; transform: scaleX(-1); }   /* the other bank: the album and the closing show the same ridge from this side */
-.tiec-ten { position: relative; padding-top: 120px; text-align: center; }
+/* The last light: a soft sun that stands on one gold line, and its warmth on the paper under it. No landscape. */
+.tiec-chieu { --chan: 300px; position: relative; height: 400px; text-align: center; }
+.tiec-nang { position: absolute; left: 50%; bottom: calc(100% - var(--chan)); width: max(100%, 640px); height: var(--chan); transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 100%, var(--sun-low-a-90), var(--sun-low-b-62) 30%, var(--sun-low-c-28) 62%, var(--sun-c-0)); }
+.tiec-nang::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: radial-gradient(42% 100% at 50% 0, var(--sun-low-c-28), var(--sun-c-0)); }
+.tiec-troi { position: absolute; left: 0; right: 0; top: var(--chan); height: 1px; background: linear-gradient(90deg, var(--gold-0), var(--gold) 30%, var(--gold) 70%, var(--gold-0)); }
+.tiec-ten { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: var(--chan); padding-bottom: 36px; }
 .tiec-noi { margin-top: var(--space-xs); font: italic 500 clamp(3.1rem, 15vw, 4.4rem)/1.12 var(--serif); letter-spacing: var(--track-display); color: var(--ink); white-space: nowrap; }
-.tiec-duoi { position: relative; margin-top: -20px; }
+.tiec-duoi { position: relative; margin-top: -56px; }
 .tiec-cho { max-width: 32em; margin: 0 auto; text-align: center; }
 .tiec-cho .note { text-wrap: balance; }
 .tiec-loi-di { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2xs) 28px; margin-top: var(--space-md); }
@@ -162,11 +170,11 @@ ol.event-timeline { position: relative; max-width: 460px; margin: 56px auto 0; }
 
 @media (min-width: 900px) {
   .tiec { padding-bottom: 60px; }
-  .tiec-chieu { height: clamp(640px, 57vw, 980px); }
-  .tiec-anh > img { object-position: 50% 100%; }
-  .tiec-ten { padding-top: clamp(76px, 9vw, 160px); }
+  .tiec-chieu { --chan: 420px; height: 540px; }
+  .tiec-nang { width: min(1240px, 100%); }
+  .tiec-ten { padding-bottom: 48px; }
   .tiec-noi { font-size: clamp(4.6rem, 7vw, 6.6rem); }
-  .tiec-duoi { margin-top: -40px; }
+  .tiec-duoi { margin-top: -72px; }
   ol.event-timeline { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 36px; max-width: none; margin-top: 80px; }
   .event-timeline::before { left: 0; right: 0; top: 8px; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, var(--gold) 80%, var(--gold-0)); transform: scaleX(var(--progress, 1)); transform-origin: left; }
   .event-timeline > li, .event-timeline > li:last-child { display: block; padding: 36px 0 0; }
@@ -180,18 +188,19 @@ ol.event-timeline { position: relative; max-width: 460px; margin: 56px auto 0; }
   /* The sheet stands alone on one A4 page, the date on the next */
   .thiep { padding-block: 0; background: none; }
   .thiep-to { padding-bottom: 60px; }
+  .thiep-to .trau-cau { --size: 124px; }
   .thiep-hy { margin-bottom: var(--space-md); }
   .thiep-doi { margin-top: var(--space-lg); }
   .thiep-vach { margin-block: 28px var(--space-lg); }
   .thiep-luc, .thiep-don { margin-block: 20px 0; }
   .cau-doi { break-inside: avoid; }
-  .cau-doi-truoc { margin-top: 20px; }
+  .cau-doi-truoc { margin-top: var(--space-sm); break-after: avoid; }
   .ngay { padding-block: var(--space-lg); break-before: page; }
   .nang-cua, .ngay-luu, .tiec-loi-di { display: none; }
   .tiec { break-before: page; }
   .tiec-chieu { height: auto; padding-bottom: var(--space-lg); }
-  .tiec-anh { display: none; }
-  .tiec-ten { padding-top: var(--space-lg); }
+  .tiec-nang, .tiec-troi { display: none; }
+  .tiec-ten { height: auto; padding: var(--space-lg) 0 0; }
   .tiec-duoi { margin-top: 0; }
   .thang, .event-timeline > li { break-inside: avoid; }
 }

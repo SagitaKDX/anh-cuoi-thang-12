@@ -15,6 +15,7 @@
       content="Trân trọng kính mời quý khách đến dự Lễ Thành Hôn của Thanh Thư và Tiến Anh. 17 giờ 00, Chủ nhật 03.01.2027, TP. Hòa Bình."
     />
     <meta name="theme-color" content="#f8f0e1" />
+    <meta name="color-scheme" content="only light" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://sagitakdx.github.io/anh-cuoi-thang-12/" />
     <meta property="og:title" content="Lễ Thành Hôn Thanh Thư &amp; Tiến Anh" />
@@ -41,6 +42,7 @@
         }
       })(document.documentElement.classList);
     </script>
+    <link rel="modulepreload" href="./js/thiep-moi.js" />
     <link rel="preload" as="font" type="font/woff2" href="./fonts/cormorant-garamond-normal-400-600-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="./fonts/cormorant-garamond-normal-400-600-vietnamese.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="./fonts/cormorant-garamond-italic-400-600-latin.woff2" crossorigin />
@@ -59,6 +61,8 @@
     />
     <link rel="preload" as="image" href="./art/seal.webp" />
     <link rel="stylesheet" href="./fonts/fonts.css" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
     <link rel="stylesheet" href="./css/thiep-moi.css" />
     <link rel="stylesheet" href="./css/wedding-ornaments.css" />
     <link rel="stylesheet" href="./css/scroll-moments.css" />
@@ -242,7 +246,7 @@
           <div class="thiep-to paper paper-foil paper-foil-open">
             <i class="paper-bg" data-verb="photo" aria-hidden="true"></i>
             <i class="frond" aria-hidden="true"></i>
-            <img class="hy thiep-hy" src="./art/hy-ink.webp" width="480" height="480" alt="Song Hỷ" decoding="async" data-verb="stamp" />
+            <img class="hy thiep-hy" src="./art/hy-ink.webp" width="480" height="480" alt="Song Hỷ" loading="lazy" decoding="async" data-verb="stamp" />
             <h2 id="family-title" class="label" data-verb="rise">Trân trọng báo tin</h2>
             <p class="lead thiep-le" data-verb="rise">Lễ Thành Hôn <span>của hai con chúng tôi</span></p>
             <div class="thiep-doi">
@@ -251,7 +255,7 @@
                 <p class="thiep-vai">Cô dâu</p>
                 <p class="thiep-que">Nhà gái, Bắc&nbsp;Ninh</p>
               </div>
-              <img class="trau-cau" src="./art/trau-cau.webp" width="660" height="573" alt="" aria-hidden="true" loading="lazy" decoding="async" data-verb="rise" />
+              <img class="trau-cau" src="./art/trau-cau.webp" width="450" height="356" alt="" aria-hidden="true" loading="lazy" decoding="async" data-verb="fade" />
               <div class="thiep-nguoi" data-verb="rise">
                 <h3 class="thiep-ten">Lã Tiến Anh</h3>
                 <p class="thiep-vai">Chú rể</p>
@@ -285,7 +289,7 @@
            <time> under it says the date in words. The countdown is hidden here; js/ngay-cuoi.js shows it after its first count. -->
       <section class="ngay" aria-labelledby="date-title" data-ambient>
         <div class="wrap ngay-khung">
-          <h2 id="date-title" class="title title-step ngay-tua" data-verb="rise">Ngày lành <span>tháng tốt</span></h2>
+          <h2 id="date-title" class="title ngay-tua" data-verb="rise">Ngày lành <span>tháng tốt</span></h2>
           <div class="thang">
             <i class="nang-cua" aria-hidden="true"></i>
             <p class="label thang-ten" data-verb="rise">Tháng 1 năm 2027</p>
@@ -315,7 +319,7 @@
           </div>
           <p class="ngay-luu" id="luu-ngay">
             <a
-              class="btn"
+              class="link"
               id="calendar-link"
               href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=L%E1%BB%85%20Th%C3%A0nh%20H%C3%B4n%20Thanh%20Th%C6%B0%20%26%20Ti%E1%BA%BFn%20Anh&amp;dates=20270103T100000Z/20270103T123000Z&amp;location=TP.%20H%C3%B2a%20B%C3%ACnh"
               target="_blank"
@@ -329,14 +333,12 @@
       <!-- /section: date -->
 
       <!-- section: celebration -->
-      <!-- The celebration: the river of the couple's photograph at the end of the day, out of focus, melts into the page above and
-           below; the place stands in its sky. Under it the honest venue note, the links and the four rows of the evening on one gold line. -->
+      <!-- The celebration: the last light on ivory paper. The sun stands on one gold line and the place is written in its glow. Under
+           it the honest venue note, the links and the four rows of the evening on a second gold line. -->
       <section class="tiec" id="celebration" aria-labelledby="celebration-title">
         <div class="tiec-chieu">
-          <picture class="tiec-anh" data-verb="fade">
-            <source media="(min-width: 700px)" srcset="./art/le-chieu-1600.webp" width="1600" height="992" />
-            <img src="./art/le-chieu-720.webp" width="720" height="960" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          </picture>
+          <i class="tiec-nang" aria-hidden="true"></i>
+          <i class="tiec-troi" data-verb="draw" aria-hidden="true"></i>
           <div class="wrap tiec-ten">
             <h2 id="celebration-title" class="label label-son" data-verb="rise">Tiệc mừng thành hôn</h2>
             <p class="tiec-noi" data-verb="rise">TP. Hòa Bình</p>
@@ -390,7 +392,7 @@
       <section class="story-section" aria-labelledby="story-title">
         <div class="wrap story-grid">
           <div class="story-intro">
-            <h2 id="story-title" class="title title-step" data-verb="rise">Từ một lần gặp, <span>đến một đời thương.</span></h2>
+            <h2 id="story-title" class="title story-ten" data-verb="rise">Từ một lần gặp, <span>đến một đời thương.</span></h2>
             <p class="note story-note" data-verb="rise">Câu chuyện minh họa cho bản thiệp xem thử.</p>
           </div>
           <!-- The bouquet of the day the two families met, close: decoration, so it has no alternative text. -->
@@ -399,8 +401,8 @@
               <img
                 src="./art/sweep-roses.webp"
                 alt=""
-                width="690"
-                height="700"
+                width="640"
+                height="520"
                 loading="lazy"
                 decoding="async"
               />
@@ -409,22 +411,21 @@
           <!-- Native details. js/story-chapters.js only lets the rows glide when a chapter opens or closes. -->
           <div class="story-chapters">
             <details open data-verb="rise">
-              <summary><i class="paper-bg" aria-hidden="true"></i><span>Gặp gỡ</span><span class="chuong-dau" aria-hidden="true"></span></summary>
+              <summary><span>Gặp gỡ</span><span class="chuong-dau" aria-hidden="true"></span></summary>
               <p class="chuong-loi">Từ một cuộc gặp gỡ tình cờ, những câu chuyện tưởng chừng ngắn ngủi lại trở thành thói quen mỗi ngày.</p>
             </details>
             <details data-verb="rise">
-              <summary><i class="paper-bg" aria-hidden="true"></i><span>Chung bước</span><span class="chuong-dau" aria-hidden="true"></span></summary>
+              <summary><span>Chung bước</span><span class="chuong-dau" aria-hidden="true"></span></summary>
               <p class="chuong-loi">Cùng nhau đi qua những cung đường đầu tiên, chia sẻ niềm vui nhỏ bé và học cách lắng nghe nhau nhiều hơn.</p>
             </details>
             <details data-verb="rise">
-              <summary><i class="paper-bg" aria-hidden="true"></i><span>Lời hứa</span><span class="chuong-dau" aria-hidden="true"></span></summary>
+              <summary><span>Lời hứa</span><span class="chuong-dau" aria-hidden="true"></span></summary>
               <p class="chuong-loi">Bó hoa tươi và nụ cười ngày hai bên gia đình gặp mặt, đánh dấu lời hứa đồng hành trọn đời.</p>
             </details>
             <details data-verb="rise">
-              <summary><i class="paper-bg" aria-hidden="true"></i><span>Về chung nhà</span><span class="chuong-dau" aria-hidden="true"></span></summary>
+              <summary><span>Về chung nhà</span><span class="chuong-dau" aria-hidden="true"></span></summary>
               <p class="chuong-loi">Tháng 1 năm 2027, mở ra chương mới mang tên gia đình, với sự chúc phúc của hai họ và bạn bè.</p>
             </details>
-            <img class="seal story-seal" data-verb="stamp" src="./art/seal.webp" width="320" height="320" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           </div>
         </div>
       </section>
@@ -452,12 +453,12 @@
           <figure class="photo photo-lift album-print album-print-garden" data-verb="photo">
             <div class="photo-win album-window">
               <img
-                src="./art/album-garden-1000.webp"
-                srcset="./art/album-garden-720.webp 720w, ./art/album-garden-1000.webp 1000w"
-                sizes="(min-width: 900px) 500px, 95vw"
+                src="./art/album-garden-740.webp"
+                srcset="./art/album-garden-560.webp 560w, ./art/album-garden-740.webp 740w"
+                sizes="(min-width: 900px) 484px, 95vw"
                 alt="Thanh Thư trong váy cưới trắng khoác tay Tiến Anh mặc vest đen giữa vườn cây xanh"
-                width="1000"
-                height="1500"
+                width="740"
+                height="925"
                 loading="lazy"
                 decoding="async"
               />
@@ -469,7 +470,7 @@
               <img
                 src="./art/album-home-760.webp"
                 srcset="./art/album-home-480.webp 480w, ./art/album-home-760.webp 760w"
-                sizes="(min-width: 900px) 300px, 56vw"
+                sizes="(min-width: 900px) 340px, 75vw"
                 alt="Tiến Anh và Thanh Thư cùng bó hoa trong ngày gặp mặt hai gia đình"
                 width="760"
                 height="874"
@@ -486,14 +487,14 @@
       <!-- section: rsvp -->
       <!-- The reply (css/phan-hoi-am.css, js/hoi-am.js). It is saved on this device only, and the page says so under the lead, above the
            button and again after saving. The button waits for the script (disabled in the markup), so no answer can leave in a URL.
-           The sheet lies on a detail of the couple's own photograph: the bright river, the autumn flowers, the edge of the veil. -->
+           #rsvp-send hands the answer to the share sheet of the phone, or copies it: the guest sends it, the page sends nothing.
+           A small print of the autumn flowers from the river day is tucked under the sheet: decoration. -->
       <section class="hoi-am" id="rsvp" aria-labelledby="rsvp-title" data-ambient>
-        <div class="hoi-am-canh" data-verb="fade" aria-hidden="true">
-          <img src="./art/hoi-hoa.webp" srcset="./art/hoi-hoa-640.webp 640w, ./art/hoi-hoa.webp 890w" sizes="(min-width: 900px) 46vw, 100vw" width="890" height="1600" loading="lazy" decoding="async" alt="" />
-          <i class="grain"></i>
-        </div>
         <div class="wrap hoi-am-cot">
-          <h2 id="rsvp-title" class="title title-step" data-verb="rise">Xác nhận <span>tham dự</span></h2>
+          <h2 id="rsvp-title" class="title" data-verb="rise">Xác nhận <span>tham dự</span></h2>
+          <div class="photo photo-lift hoi-am-hoa" data-verb="photo" aria-hidden="true">
+            <div class="photo-win"><img src="./art/hoa-thu.webp" width="310" height="414" alt="" loading="lazy" decoding="async" /></div>
+          </div>
           <div class="paper hoi-am-to">
             <i class="paper-bg" data-verb="photo" aria-hidden="true"></i>
             <i class="frond" aria-hidden="true"></i>
@@ -548,6 +549,8 @@
                 <img class="seal" src="./art/seal.webp" width="320" height="320" alt="" loading="lazy" decoding="async" />
                 <span id="rsvp-done-text"></span>
               </p>
+              <button id="rsvp-send" class="btn btn-line don-gui" type="button" aria-describedby="rsvp-send-note" hidden>Gửi câu trả lời qua tin nhắn</button>
+              <p id="rsvp-send-note" class="don-bao don-gui-ghi" role="status"></p>
             </form>
           </div>
         </div>
@@ -562,11 +565,11 @@
         <i class="frond frond-left luu-but-bong" aria-hidden="true"></i>
         <div class="wrap luu-but-cot">
           <div class="luu-but-ten">
-            <h2 id="wishes-title" class="title title-step" data-verb="rise">Sổ lưu bút <span>mừng cưới</span></h2>
+            <h2 id="wishes-title" class="title" data-verb="rise">Sổ lưu bút <span>mừng cưới</span></h2>
             <p class="written" data-verb="rise">Thanh Thư &amp; Tiến Anh</p>
           </div>
           <div class="luu-but-trang" id="wish-list">
-            <p class="paper to-chuc to-trong" id="wish-empty"><i class="paper-bg" data-verb="photo" aria-hidden="true"></i><span class="dong-ke">Chưa có lời chúc nào được lưu trên thiết bị này. Lời chúc của quý khách sẽ hiện ở đây sau khi lưu xác&nbsp;nhận.</span><img class="trau-cau" data-verb="rise" src="./art/trau-cau.webp" width="660" height="573" alt="" aria-hidden="true" loading="lazy" decoding="async" /></p>
+            <p class="paper to-chuc to-trong" id="wish-empty"><i class="paper-bg" data-verb="photo" aria-hidden="true"></i><span class="dong-ke">Chưa có lời chúc nào được lưu trên thiết bị này. Lời chúc của quý khách sẽ hiện ở đây sau khi lưu xác&nbsp;nhận.</span></p>
             <p class="note luu-but-noi-luu" id="wish-local" hidden>Lời chúc này chỉ hiện trên thiết bị này, chưa gửi đến cô dâu chú rể.</p>
           </div>
         </div>
@@ -593,9 +596,9 @@
         <p class="label ket-cam-on" data-verb="rise">Trân trọng cảm ơn</p>
         <p class="names-step ket-ten" data-verb="rise"><span>Thanh Thư</span> <span class="visually-hidden">&amp;</span> <span>Tiến Anh</span></p>
         <p class="ket-loi" data-verb="rise">Cảm ơn quý khách đã dành thời gian đọc thiệp và chung vui cùng hai gia đình.</p>
-        <button class="btn ket-mung" type="button" id="open-gift" aria-haspopup="dialog" aria-describedby="gift-note">Mừng hạnh phúc</button>
+        <button class="btn btn-line ket-mung" type="button" id="open-gift" aria-haspopup="dialog" aria-describedby="gift-note">Mừng hạnh phúc</button>
         <p class="note ket-ghi" id="gift-note">Thông tin mừng cưới sẽ được cập&nbsp;nhật khi thiệp chính thức được gửi.</p>
-        <button class="link ket-nhac" type="button" id="music-info" aria-expanded="false" aria-controls="music-panel">Nhạc nền: I Do, 911 &amp; Đức Phúc</button>
+        <button class="link ket-nhac" type="button" id="music-info" disabled aria-expanded="false" aria-controls="music-panel">Nhạc nền: I Do, 911 &amp; Đức Phúc</button>
       </div>
     </footer>
     <!-- /section: footer -->

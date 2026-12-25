@@ -7,7 +7,7 @@
  *   0.35  a beam of low sun enters; behind it stands the close shot of the hero, still soft
  *   1.00  the beam crosses the middle       1.1 to 2.05  focus arrives on the faces
  *   1.50  ivory mist rises                  2.40  the names, the date, the button, one after another
- *   3.30  the seal is pressed last          4.10  the page is free
+ *   3.30  the seal is pressed last (wide screens)      4.10  the page is free
  * The second half (from the focus on) is html.thiep-arrive in css/portrait-depth.css and css/thiep-moi.css.
  * --film is the length of the whole film. The animation cover-clock ends the opening, and js/thiep-moi.js reads --film for its failsafe. */
 
@@ -29,11 +29,11 @@ html.modal-open body { padding-right: var(--scrollbar-w, 0px); }
 /* ---------- The photograph ---------- */
 .cover-scene { background: linear-gradient(var(--dusk), var(--dusk) 30%, var(--night) 88%); }
 .cover-scene > img {
-  position: absolute; left: 0; top: 7%; width: 100%; height: 89%; object-fit: cover; object-position: 62% 50%;
+  position: absolute; left: 0; top: 4%; width: 100%; height: 89%; object-fit: cover; object-position: 62% 50%;
   -webkit-mask: linear-gradient(transparent, var(--mask) 9%); mask: linear-gradient(transparent, var(--mask) 9%);
 }
 .cover-scene::after { /* the rocks go on into a warm umber below the frame */
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 27%;
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
   background: linear-gradient(var(--night-0), var(--night-56) 46%, var(--night) 80%);
 }
 .cover-day { opacity: 0; background: var(--day); }
@@ -55,7 +55,7 @@ html.modal-open body { padding-right: var(--scrollbar-w, 0px); }
   text-shadow: var(--shadow-type); pointer-events: none;
 }
 .cover-type .seal { --size: clamp(46px, calc(var(--vh) * 7.8), 66px); margin: 0 auto; }
-.cover-le { margin-top: calc(var(--vh) * 1.5); font-size: clamp(.94rem, 4.1vw, 1.1rem); letter-spacing: .3em; --track-caps: .3em; }
+.cover-le { margin-top: calc(var(--vh) * 1.5); font-size: clamp(1rem, 4.1vw, 1.1rem); letter-spacing: .3em; --track-caps: .3em; }
 .cover-names { max-width: none; margin-top: calc(var(--vh) * .7); font: italic 500 clamp(44px, min(16.4vw, calc(var(--vh) * 7.8)), 74px)/1.02 var(--serif); letter-spacing: -.012em; }
 .cover-names > span:not(.visually-hidden) { display: block; white-space: nowrap; transform: translateX(var(--step)); }
 .cover-names > span:first-child { --step: -.32em; }
@@ -67,8 +67,8 @@ html.modal-open body { padding-right: var(--scrollbar-w, 0px); }
 /* ---------- The ink to press ---------- */
 .cover-open { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--vh) * .4); width: min(100%, 24rem); margin-left: max(-50%, -12rem); padding: 0 var(--space-sm); }
 .cover-ink {
-  position: relative; display: block; width: 104px; height: 104px; margin: 0 auto; padding: 0 0 var(--space-2xs); border: 0; border-radius: var(--radius-round);
-  background: url(../art/ink-disc.webp) center / 100% 100% no-repeat; color: var(--cream); font: italic 500 1.32rem/1 var(--serif);
+  position: relative; display: block; width: 90px; height: 90px; margin: 0 auto; padding: 0 0 var(--space-2xs); border: 0; border-radius: var(--radius-round);
+  background: url(../art/ink-disc.webp) center / 100% 100% no-repeat; color: var(--cream); font: italic 500 min(1.26rem, 22px)/1 var(--serif);
   transition: transform .9s var(--settle), color var(--dur-hover);
 }
 .cover-ink::before { content: ''; position: absolute; inset: -7px; border: 1px solid var(--gold-bright); border-radius: var(--radius-round); opacity: .4; }
@@ -142,7 +142,7 @@ html.modal-open body { padding-right: var(--scrollbar-w, 0px); }
 /* ---------- Short phones ---------- */
 @media (max-height: 700px) {
   .cover-lunar { display: none; }
-  .cover-ink { width: 88px; height: 88px; font-size: 1.18rem; }
+  .cover-ink { width: 82px; height: 82px; font-size: min(1.14rem, 20px); }
   .cover-ink::before { inset: -6px; }
   .cover-hint { margin-top: var(--space-sm); }
 }
@@ -175,7 +175,7 @@ html.modal-open body { padding-right: var(--scrollbar-w, 0px); }
   .cover-facts > * + *::before { content: '·'; margin: 0 .6em; color: var(--line); }
   .cover-lunar { display: block; margin-top: var(--space-xs); font-size: 1.28rem; }
   .cover-open { left: 0; right: auto; bottom: auto; top: 50%; width: 47%; margin: calc(var(--vh) * 17) 0 0; }
-  .cover-ink { width: 118px; height: 118px; font-size: 1.44rem; }
+  .cover-ink { width: 112px; height: 112px; font-size: 1.44rem; }
   .cover-ink::before { inset: -8px; }
   .cover-hint { margin-top: 20px; }
   .cover-beam { --beam: 120vw; }
@@ -194,7 +194,7 @@ html.modal-open body { padding-right: var(--scrollbar-w, 0px); }
 @media (max-height: 479px) and (min-aspect-ratio: 1/1) {
   .cover-type { top: 50%; right: auto; width: 42%; margin-top: 0; padding: 0 0 0 var(--space-sm); transform: translateY(-50%); }
   .cover-type .seal { --size: 44px; }
-  .cover-le { margin-top: var(--space-xs); font-size: .94rem; }
+  .cover-le { margin-top: var(--space-xs); font-size: 1rem; }
   .cover-le::before, .cover-le::after { flex-basis: 26px; }
   .cover-names { margin-top: var(--space-2xs); font-size: clamp(38px, calc(var(--vh) * 14), 60px); }
   .cover-facts { display: block; margin-top: var(--space-xs); }
@@ -203,4 +203,6 @@ html.modal-open body { padding-right: var(--scrollbar-w, 0px); }
   .cover-open { left: 41%; right: auto; top: 50%; bottom: auto; width: 13.5rem; margin: 0; padding: 0; transform: translateY(-50%); }
   .cover-ink { width: 96px; height: 96px; }
   .is-opening .cover-open { animation-name: cover-out; }
+  .cover-shade { background: radial-gradient(34% 62% at 57% 62%, var(--umber-74), var(--umber-60) 55%, var(--umber-0)), linear-gradient(90deg, var(--umber-side-74), var(--umber-side-60) 48%, var(--umber-side-0) 78%); }   /* the hint stands on the bright river */
+  .cover-hint { color: var(--cream); }
 }

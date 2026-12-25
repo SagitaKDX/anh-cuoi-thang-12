@@ -1,6 +1,14 @@
 /* Hallmark · shape: a photograph at dusk that opens into daylight, then paper, light and photographs in turn · genre: editorial · theme: custom · redesign: full · job: attend · idea: "The couple's own golden hour is the material: a beam of low sun crosses the cover, focus arrives on the embrace, and every part after it is paper, light or a photograph from the same evening." · vibe: "nắng cuối ngày, điện ảnh, trang trọng, ấm"
  * paper: #f8f0e1 · accent: #a62e1b (đỏ son) · display: Cormorant Garamond · body: Be Vietnam Pro · hero: the embrace photograph, the stepped names on its melt · nav: sticky bar, seal and two links · footer: the ridge at dusk under the seal · imagery: photographs · signature: the beam of light over the lens
  * axes: light/roman-serif/vermilion · posture: one accent · v3.0.0 */
+/* Hallmark · waive 67 · serif capitals with wide letterspacing, 16px or more, on seven short lines such as "Lễ Thành Hôn" · they are the engraved line of a printed Vietnamese wedding card; the form, the navigation and the notes use sentence case without tracking */
+/* Hallmark · waive 77 · the guest book holds a heading, one line and the leaf of a wish · it shows only what this guest wrote, so before a reply there is nothing honest to fill it with */
+/* Hallmark · waive 79 · the embrace photograph fills the hero to the fold at 1440 x 900 · the free space under the words is the photograph and its melt, not an empty ground */
+/* Hallmark · waive 81 · i.tiec-nang is the low sun behind the place name, over one gold line · light is the material of this direction, and the third use of the river photograph was removed from here */
+/* Hallmark · waive 83 · every photograph is of the couple, a gallery of their own work and not stock · a wedding invitation is led by the couple's pictures */
+/* Hallmark · dismissed 40 · the footer words stand on the solid night part of the gradient; its light part ends above the seal, and the contrast measured against the lightest pixel is 10:1 or more at 360, 390, 844, 1280, 1440 and 1920 */
+/* Hallmark · dismissed F20 · the reply is a heading and a small print above one sheet, not a grid of equal cards */
+/* Hallmark · dismissed 49 · the two long labels stand alone on their line and wrap when the guest enlarges the text; nowrap would push them off a 320px screen */
 /* Hallmark · dismissed 58 (NOTE) · an invitation must state the families, the date, the place and the party in full; the counted page includes the closed answers of the story and the dialogs; the hero is the names, the date and place, one sentence and the actions; one screen reads 81 words */
 /* Hallmark · reworded "Trân trọng kính mời" (#envelope-title) to "Lễ Thành Hôn" · the board over the door names the occasion */
 /* Hallmark · reworded "Mở thiệp mời" (#open-btn) to "Mở cửa xem thiệp", "Mở lại thiệp" (#replay-btn) to "Xem lại cảnh mở cửa", "Chạm để mở một niềm vui." (#cover-hint) to "Chạm vào chữ Song Hỷ để mở cửa. Thiệp có nhạc nền." · the cover says what to touch and that music follows */
@@ -28,38 +36,41 @@
 /* Hallmark · dropped https://calendar.google.com/calendar/render?action=TEMPLATE&text=Le+thanh+hon+Tien+Anh+va+Thanh+Thu&dates=20270103T100000Z/20270103T123000Z&location=TP.+Hoa+Binh, https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Le+thanh+hon+Tien+Anh+va+Thanh+Thu&amp;dates=20270103T100000Z/20270103T123000Z&amp;location=TP.+Hoa+Binh · the same link (#calendar-link) stays with the same dates; its event title and place now carry Vietnamese tone marks */
 /* Hallmark · reworded "Mở cửa xem thiệp" (#open-btn) to "Mở thiệp", "Xem lại cảnh mở cửa" (#replay-btn) to "Xem lại cảnh mở thiệp", "Chạm vào chữ Song Hỷ để mở cửa. Thiệp có nhạc nền." to "Chạm nhẹ vào dấu son. Thiệp có nhạc nền." · direction C has no door */
 /* Hallmark · dropped "garden-1000.webp", "sunset-veil-1000.webp", "sunset-embrace-1000.webp", "couple-photo.jpg", "sunset-veil-560.webp", "sunset-embrace-560.webp", "garden-560.webp" · kept: the same photographs stay on the page as warm graded copies in art/ (album-garden-*, album-veil-*, embrace-warm*, album-home-*) */
-@import url("./tokens.css");
-@import url("./base.css");
-
+/* Hallmark · reworded "Đã lưu trên thiết bị này, chưa gửi đến cô dâu chú rể. Cảm ơn quý khách." to the same words after a first line with the name and the answer · the guest sees what was kept; new beside it: "Gửi câu trả lời qua tin nhắn", which gives the text to the guest's own messenger */
 /* =====================================================================================================
  * thiep-moi.css, direction C "Nắng cuối ngày": the header and the words of the hero.
  * The photograph of the hero: css/portrait-depth.css. The cover: css/opening-album.css.
- * Shared values and components: css/tokens.css and css/base.css, imported above.
+ * Shared values and components: css/tokens.css and css/base.css. index.html links both before this file.
  * ===================================================================================================== */
 
 /* ---------- Header ----------
  * It lies over the hero without a ground of its own, so it takes no room. js/thiep-moi.js adds .is-scrolled once the guest has left
- * the top: then ivory with a soft blur. Without scripting it stays at the top of the page and does not follow. */
-.site-header { position: sticky; top: 0; z-index: var(--z-sticky); height: var(--header-h); margin-bottom: calc(var(--header-h) * -1); color: var(--ink); }
+ * the top: then ivory with a soft blur. Over the closing it adds .is-dusk (no ground) and, over the dark part, .is-night (cream).
+ * Without scripting it stays at the top of the page and does not follow. */
+.site-header { position: sticky; top: 0; z-index: var(--z-sticky); height: var(--header-h); margin-bottom: calc(var(--header-h) * -1); color: var(--ink); transition: color .6s; }
 .site-header::before, .site-header::after { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: -1; pointer-events: none; transition: opacity .9s var(--settle); }
 .site-header::before { height: 160%; background: linear-gradient(var(--sky-72), var(--sky-50) 45%, var(--sky-0)); }   /* the sun in the sky: the words stay readable over the hills */
 .site-header::after { bottom: 0; background: var(--header-90); box-shadow: 0 1px 0 var(--gold-low-16), 0 8px 24px var(--shade-7); opacity: 0; }
 .site-header.is-scrolled::before { opacity: 0; }
 .site-header.is-scrolled::after { opacity: 1; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.site-header.is-dusk::after { opacity: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.site-header.is-night { --focus: var(--cream); color: var(--cream); }
+.site-header.is-night .music-button.is-on { color: var(--gold-pale); }
+.site-header.is-night::before { opacity: 1; height: 150%; background: linear-gradient(var(--night) 40%, var(--night-88) 62%, var(--night-0)); -webkit-mask: none; mask: none; left: 0; }
 .site-header-row { display: flex; align-items: center; gap: var(--space-2xs); width: min(1280px, 100% - 2 * var(--space-xs)); height: 100%; }
 .site-mark { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); }
-.site-nav { display: flex; align-items: center; }
+.site-nav { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; }
 .site-nav a, .site-replay {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-width: var(--target); min-height: var(--target); padding: 0 var(--space-sm); border: 0; background: none;
-  color: inherit; font: 500 var(--text-note)/1.5 var(--sans); white-space: nowrap; text-decoration: underline 1px transparent; text-underline-offset: .42em;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); flex: none; min-width: var(--target); min-height: var(--target); padding: 0 clamp(var(--space-2xs), 2vw, var(--space-sm)); border: 0; background: none;
+  color: inherit; font: 500 min(var(--text-note), 4.5vw)/1.5 var(--sans); white-space: nowrap; text-decoration: underline 1px transparent;   /* vw: larger system text must not push the last button off a phone */
+  text-underline-offset: .42em;
   transition: color var(--dur-hover), text-decoration-color var(--dur-hover);
 }
-@media (hover: hover) { :is(.site-nav a, .site-replay):hover { color: var(--son); text-decoration-color: currentColor; } }
+@media (hover: hover) { :is(.site-nav a, .site-replay):hover { color: var(--son); text-decoration-color: currentColor; } .site-header.is-night :is(.site-nav a, .site-replay, .music-button):hover { color: var(--gold-pale); } }
 :is(.site-nav a, .site-replay, .site-mark):focus-visible { outline-offset: -3px; }
 .site-replay { padding: 0; }
 .site-replay-icon { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .site-replay-label { display: none; }
-@media (max-width: 349px) { .site-nav a { padding: 0 var(--space-2xs); } }   /* five targets of 44 px in 320 px */
 /* The music button (js/nhac-nen.js sets .is-on and .is-playing). A stroke through the notes: silent. A gold ring that breathes: music. */
 .music-button { position: relative; display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); margin-left: auto; padding: 0; border: 0; background: none; color: inherit; transition: color var(--dur-hover); }
 .music-button::before { content: ''; position: absolute; inset: 3px; border: 1px solid var(--gold); border-radius: var(--radius-round); opacity: 0; transition: opacity .9s var(--settle); }
@@ -73,9 +84,6 @@
 @media (hover: hover) { .music-button:hover { color: var(--son); } }
 @media (prefers-reduced-motion: no-preference) { .music-button.is-playing::before { animation: music-breathe 3.6s 1s var(--breath) infinite alternate; } }
 @keyframes music-breathe { to { opacity: .3; transform: scale(1.08); } }
-/* The line beside the button (css/phan-hoi-am.css) waits until the film has ended. A screen reader hears it at once. */
-.music-status { transition: opacity .9s var(--settle); }
-html.js:is(.cover-on, .thiep-arrive) .music-status { opacity: 0; }
 @media (min-width: 900px) {
   .site-header-row { width: min(1600px, 100% - 2 * var(--gutter)); }
   .site-nav { margin-left: var(--space-xs); }
@@ -87,7 +95,7 @@ html:not(.js) :is(.site-replay, .music-button) { display: none; }
 
 /* ---------- Hero ----------
  * Row 1: one screen, the photograph and the words on its melt. Row 2: the caption. Row 3: the invitation line and the two families. */
-.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; }
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; overflow: clip; }
 .hero-portrait { display: contents; }
 .hero-type {
   position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
@@ -97,30 +105,23 @@ html:not(.js) :is(.site-replay, .music-button) { display: none; }
 .hero-name { display: block; }
 .hero-name-bride { text-align: left; }
 .hero-name-groom { text-align: right; }
-.hero-seal { --size: .68em; position: absolute; left: 4.2em; top: .17em; }
+.hero-names > .hero-seal { display: none; }   /* on a phone the header has the seal */
 .hero-le { margin-top: calc(var(--vh) * 1); font-size: 1rem; line-height: 1.5; letter-spacing: .3em; --track-caps: .3em; }
 .hero-facts { margin-top: calc(var(--vh) * .4); line-height: 1.5; }
 .hero-facts > * { display: block; }
 .hero-action { margin-top: calc(var(--vh) * 1.4); }
 .hero-thread { position: absolute; left: 50%; top: calc(100% - var(--vh) * 2.2); }
 
-/* Just below the melt: the caption, the invitation line, and the two families on either side of one gold thread. */
+/* Just below the melt: the caption, the invitation line, and quietly the two families. The sheet says who they are in full. */
 .hero-caption { position: relative; grid-row: 2; padding: 80px var(--gutter) 0; font: italic 400 var(--text-caption)/1.5 var(--serif); color: var(--ink-soft); text-align: center; }
-.hero-invite {
-  position: relative; grid-row: 3; display: grid; grid-template-columns: 1fr 1px 1fr; column-gap: 20px; justify-items: center;
-  width: min(100%, 27rem); margin: 0 auto; padding: 28px var(--gutter) 28px; text-align: center;
-}
+.hero-invite { position: relative; grid-row: 3; display: grid; justify-items: center; width: min(100%, 47.5rem); margin: 0 auto; padding: 32px var(--gutter) 28px; text-align: center; }
 .hero-invite > * { position: relative; }
 .hero-invite > .sunbeam { position: absolute; left: -30%; width: 170%; opacity: .34; }
-.hero-intro { grid-column: 1 / -1; max-width: 13.5em; font: italic 500 1.78rem/1.36 var(--serif); text-wrap: balance; }
-.hero-invite::after { content: ''; grid-area: 3 / 2; align-self: end; width: 1px; height: calc(100% - 38px); background: linear-gradient(var(--gold-0), var(--gold) 30%, var(--gold) 70%, var(--gold-0)); }
-.hero-roles { grid-row: 3; margin-top: 36px; line-height: 1.6; color: var(--ink-soft); }
-.hero-roles > span { display: block; }
-.hero-roles > span:last-child { max-width: 7.2em; }   /* both lines break after the comma */
-.hero-roles > span:first-child { font: italic 500 1.5rem/1.35 var(--serif); color: var(--son); }
-.hero-roles-bride { grid-column: 1; }
-.hero-roles-groom { grid-column: 3; }
-.hero-more { grid-area: 4 / 1 / auto / -1; margin-top: 28px; }
+.hero-intro { max-width: 11.5em; font: italic 500 clamp(1.9rem, 8.6vw, 2.2rem)/1.32 var(--serif); text-wrap: balance; }
+.hero-roles { font-size: var(--text-note); line-height: 1.7; color: var(--ink-soft); }
+.hero-roles > span:first-child { margin-right: .35em; font-weight: 500; color: var(--ink); }
+.hero-roles-bride { margin-top: 28px; }
+.hero-more { margin-top: var(--space-md); }
 
 /* The arrival: the second half of the film (times: css/opening-album.css). The names, the label, the date, the button and the thread
  * follow one another; the seal is pressed last. */
@@ -145,22 +146,18 @@ html:not(.js) :is(.site-replay, .music-button) { display: none; }
 @media (min-width: 600px) and (min-aspect-ratio: 1/1) {
   .hero-type { width: 47%; justify-content: center; padding: var(--header-h) var(--space-lg) 0 48px; --first: 1.6s; --beat: .15s; --press: 2.75s; }
   .hero-names { max-width: 5.35em; }
-  .hero-seal { --size: .58em; left: 4.12em; top: .18em; }
+  .hero-names > .hero-seal { --size: .58em; display: block; position: absolute; left: 4.12em; top: .18em; }
   .hero-le { margin-top: 28px; font-size: 1.16rem; }
   .hero-facts { margin-top: var(--space-xs); }
   .hero-action { margin-top: 32px; }
   .hero-thread { top: calc(100% - 96px); height: 96px; }
   .hero-caption { grid-area: 1 / 1; align-self: end; justify-self: end; padding: 0 var(--gutter) var(--space-lg); color: var(--ink); text-shadow: 0 0 12px var(--ivory), 0 0 5px var(--ivory-80); }
-  .hero-invite {
-    grid-row: 2; grid-template-columns: 1fr minmax(0, 32rem) 1fr; column-gap: clamp(var(--space-md), 3vw, 40px); align-items: center;
-    width: min(var(--container), 100% - 2 * var(--gutter)); padding: 72px 0 var(--space-lg);
-  }
-  .hero-invite > .sunbeam { left: 10%; width: 80%; }
-  .hero-invite::after { display: none; }
-  .hero-intro { grid-area: 1 / 2; max-width: none; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.32; }
-  .hero-roles { grid-row: 1; margin-top: 0; }
-  .hero-roles > span:last-child { max-width: none; }
-  .hero-more { grid-row: 2; margin-top: 32px; }
+  .hero-invite { grid-row: 2; grid-template-columns: 1fr auto auto 1fr; column-gap: 40px; padding: 88px var(--gutter) var(--space-lg); }
+  .hero-invite > .sunbeam { left: 0; width: 100%; }
+  .hero-intro { grid-column: 1 / -1; max-width: 13em; font-size: clamp(1.9rem, 3.2vw, 2.7rem); line-height: 1.28; }
+  .hero-roles-bride { grid-column: 2; }
+  .hero-roles-groom { grid-column: 3; margin-top: 28px; }
+  .hero-more { grid-column: 1 / -1; }
   .site-header::before { left: 42%; -webkit-mask: linear-gradient(90deg, transparent, var(--mask) 40%); mask: linear-gradient(90deg, transparent, var(--mask) 40%); }
 }
 /* A phone on its side. */
@@ -174,9 +171,11 @@ html:not(.js) :is(.site-replay, .music-button) { display: none; }
 }
 
 /* While the cover waits, the pictures of the parts below the hero do not load. The tap calls for them, so they are ready when the film ends. */
-html.js:is(.cover-pending, .cover-on):not(.thiep-arrive) main > section:not(.hero) :is(.frond, .paper-bg)::before,
-html.js:is(.cover-pending, .cover-on):not(.thiep-arrive) main > section:not(.hero) :is(.frond, .nang-cua, .vong, .vong-net, .paper-bg),
+html.js:is(.cover-pending, .cover-on):not(.thiep-arrive) main > section:not(.hero) :is(.frond, .nang-cua, .vong, .vong-net),
+html.js:is(.cover-pending, .cover-on):not(.thiep-arrive) main > section:not(.hero) .paper-bg::after,
 html.js:is(.cover-pending, .cover-on):not(.thiep-arrive) .ket-troi::before { background-image: none; }
+html.js:is(.cover-pending, .cover-on):not(.thiep-arrive) main > section:not(.hero) .paper-bg::before { border-image-source: none; }
+html.js:is(.cover-pending, .cover-on):not(.thiep-arrive) #families img { display: none; }   /* so near the hero that loading="lazy" does not hold them back */
 
 /* ---------- Print ---------- On paper and in a saved PDF: the whole card, without the cover, the header and the music (css/base.css hides dialogs). */
 @media print {

@@ -2,7 +2,7 @@
  * One accent: vermilion ink (--son). Gold is a hairline, never a fill and never body text.
  * Contrast (WCAG 2) of each text pair: see the list at the end of this file. */
 :root {
-  color-scheme: light;
+  color-scheme: only light;   /* "only": an Android browser must not darken the ink while the paper pictures stay light */
 
   /* ---- Paper and light ---- */
   --ivory: #f8f0e1;          /* the page */
@@ -37,12 +37,7 @@
   --bloom-b-60: rgba(255, 210, 140, .6); --bloom-b-0: rgba(255, 210, 140, 0);
   --bloom-c-26: rgba(247, 176, 98, .26);
   --bloom-d-14: rgba(240, 160, 84, .14);
-  --dawn-a-96: rgba(249, 238, 217, .96);
-  --dawn-b-80: rgba(251, 231, 197, .8);
-  --dawn-c-54: rgba(252, 222, 172, .54);
-  --dawn-d-27: rgba(253, 214, 152, .27);
-  --dawn-e-9: rgba(253, 210, 144, .09);
-  --dawn-f-0: rgba(253, 208, 140, 0);
+  --dawn-1: #fae6c4; --dawn-2: #f3cb92; --dawn-3: #dfa766;   /* the sky of the closing, down to the colour of the photograph */
   --day: #f3dfc0; --day-0: rgba(243, 223, 192, 0);
   --day-low: #e9cfa9;
   --dusk-74: rgba(95, 58, 37, .74);
@@ -75,6 +70,7 @@
   --sun-a-75: rgba(255, 233, 186, .75);
   --sun-b-30: rgba(255, 208, 138, .3);
   --sun-c-0: rgba(255, 200, 124, 0);
+  --sun-low-a-90: rgba(255, 214, 142, .9); --sun-low-b-62: rgba(255, 210, 142, .62); --sun-low-c-28: rgba(255, 206, 136, .28);   /* the sun of the celebration, on ivory */
   --umber-60: rgba(66, 34, 16, .6); --umber-74: rgba(66, 34, 16, .74); --umber-0: rgba(66, 34, 16, 0);
   --umber-side-60: rgba(48, 26, 15, .6); --umber-side-74: rgba(48, 26, 15, .74); --umber-side-0: rgba(48, 26, 15, 0);
   --umber-sky-42: rgba(62, 34, 20, .42); --umber-sky-50: rgba(62, 34, 20, .5); --umber-sky-0: rgba(62, 34, 20, 0);
@@ -97,7 +93,7 @@
   --sans: 'Be Vietnam Pro', system-ui, sans-serif;           /* 400 and 500 only */
 
   /* ---- Type scale, phone first. The block at 900 px raises some of them ---- */
-  --text-note: .9375rem;                       /* 15 px: the smallest text on the page */
+  --text-note: 1rem;                           /* 16 px: notes and labels, the smallest text on the page */
   --text-md: 1rem;                             /* 16 px: body, buttons, facts */
   --text-field: 1.0625rem;                     /* 17 px: form fields (under 16 px iOS zooms the page) */
   --text-caps: 1.03rem;                        /* letterspaced capitals, serif */

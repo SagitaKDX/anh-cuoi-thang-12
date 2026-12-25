@@ -1,5 +1,6 @@
 // hoi-am.js: the reply form (#rsvp-form), its saved state on this device, and the guest book (#wish-list).
-// Nothing is sent anywhere. Storage: localStorage 'tien-anh-thanh-thu-invitation-v2' = { rsvp, wishes }
+// The page sends nothing anywhere. After a save, #rsvp-send hands the answer to the share sheet of the device (or copies it), and the
+// guest sends it to the couple. Storage: localStorage 'tien-anh-thanh-thu-invitation-v2' = { rsvp, wishes }
 //   rsvp    { name, attendance: 'yes' | 'no', count: '1'..'5', wish }
 //   wishes  [{ name, text }], newest first. The first save adds the guest's wish; an update replaces it.
 // Guest text goes into the page with textContent only.
@@ -13,6 +14,9 @@ const LABEL_FIRST = 'Lưu trên thiết bị này';
 const LABEL_UPDATE = 'Cập nhật câu trả lời';
 const DONE_SAVED = 'Đã lưu trên thiết bị này, chưa gửi đến cô dâu chú rể. Cảm ơn quý khách.';
 const STATE_SAVED = 'Câu trả lời của quý khách đang được lưu trên thiết bị này, chưa gửi đến cô dâu chú rể.';
+const STATE_CHANGED = 'Quý khách có thay đổi chưa lưu. Xin bấm “Cập nhật câu trả lời”.';
+const COPIED = 'Đã sao chép. Xin dán vào tin nhắn gửi cô dâu chú rể.';
+const COPY_BY_HAND = 'Xin sao chép lời nhắn này và gửi cho cô dâu chú rể.';
 const DONE_NOT_SAVED = 'Trình duyệt chưa cho phép lưu. Thông tin chỉ được giữ trong lần xem này.';
 
 const form = $('#rsvp-form');
@@ -28,6 +32,9 @@ const submitButton = $('#rsvp-submit');
 const done = $('#rsvp-done');
 const doneText = $('#rsvp-done-text');
 const doneSeal = done.querySelector('.seal');
+const notice = $('#rsvp-notice');
+const sendButton = $('#rsvp-send');
+const sendNote = $('#rsvp-send-note');
 const wishList = $('#wish-list');
 const wishEmpty = $('#wish-empty');
 const wishLocal = $('#wish-local');
@@ -62,6 +69,7 @@ function writeState() {
 }
 
 const state = readState();
+let stored = false;   // the answer in the form is kept on this device
 
 function renderWishes() {
   wishList.querySelectorAll('.local-wish').forEach((item) => item.remove());
@@ -101,10 +109,62 @@ function showNameError(show) {
   }
 }
 
-function showDone(message, sealed) {
-  doneText.textContent = message;
-  doneSeal.toggleAttribute('hidden', !sealed);
+// What the guest chose, in the words of the form: "sẽ tham dự, 2 người".
+function answerWords(rsvp) {
+  const words = (field, value) => field.querySelector(`option[value="${value}"]`).textContent;
+  const choice = words(attendanceField, rsvp.attendance);
+  const text = rsvp.attendance === 'no' ? choice : `${choice}, ${words(countField, rsvp.count)}`;
+  return text[0].toLowerCase() + text.slice(1);
+}
+function showDone(saved) {
+  doneText.textContent = `${state.rsvp.name}: ${answerWords(state.rsvp)}.\n${saved ? DONE_SAVED : DONE_NOT_SAVED}`;
+  doneSeal.toggleAttribute('hidden', !saved);
   done.hidden = false;
+  sendButton.hidden = false;
+  stateLine.textContent = saved ? STATE_SAVED : DONE_NOT_SAVED;
+  notice.hidden = !saved;   // it says "saved on this device": not true when the browser refuses
+}
+function hideDone() {
+  done.hidden = true;
+  sendButton.hidden = true;
+  sendNote.textContent = '';
+  form.querySelector('.don-chep')?.remove();
+}
+const hasChanges = () => nameField.value.trim() !== state.rsvp.name || attendanceField.value !== state.rsvp.attendance
+  || (attendanceField.value === 'yes' && countField.value !== state.rsvp.count) || wishField.value.trim() !== state.rsvp.wish.trim();
+
+function messageText() {
+  const { name, wish } = state.rsvp;
+  const lines = ['Xác nhận dự Lễ Thành Hôn Thanh Thư & Tiến Anh, 17 giờ 00, Chủ nhật 03.01.2027.', `${name}: ${answerWords(state.rsvp)}.`];
+  if (wish) lines.push(`Lời chúc: ${wish}`);
+  return lines.join('\n');
+}
+// An in-app browser can refuse the clipboard: then the message stands in a box, selected, ready to copy by hand.
+async function copyMessage(text) {
+  try { await navigator.clipboard.writeText(text); sendNote.textContent = COPIED; return; } catch { /* the older way */ }
+  form.querySelector('.don-chep')?.remove();
+  const box = document.createElement('textarea');
+  box.className = 'don-chep';
+  box.readOnly = true;
+  box.rows = 5;
+  box.value = text;
+  box.setAttribute('aria-label', COPY_BY_HAND);
+  sendNote.after(box);
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(0, text.length);
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch { /* The guest copies it. */ }
+  sendNote.textContent = copied ? COPIED : COPY_BY_HAND;
+  if (copied) { box.remove(); sendButton.focus({ preventScroll: true }); }
+}
+async function sendAnswer() {
+  if (!state.rsvp) return;
+  const text = messageText();
+  sendNote.textContent = '';
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; } catch (error) { if (error?.name === 'AbortError') return; }
+  }
+  await copyMessage(text);
 }
 function stampSeal() {
   if (reducedMotion.matches || !doneSeal.animate) return;
@@ -117,8 +177,8 @@ if (state.rsvp) {
   countField.value = state.rsvp.count;
   wishField.value = state.rsvp.wish;
   submitButton.textContent = LABEL_UPDATE;
-  stateLine.textContent = STATE_SAVED;
-  showDone(DONE_SAVED, true);
+  stored = true;
+  showDone(true);
 }
 syncAttendance();
 renderWishes();
@@ -131,16 +191,21 @@ attendanceField.addEventListener('change', syncAttendance);
 form.addEventListener('input', () => {
   if (nameField.value.trim()) showNameError(false);
   syncWishLimit();
-  // The fields no longer match what was saved, so the message must not claim it.
-  done.hidden = true;
+  if (!state.rsvp) return;
+  // The message and the button belong to the saved answer: they leave as soon as the fields differ from it.
+  if (hasChanges()) {
+    hideDone();
+    if (stored) stateLine.textContent = STATE_CHANGED;
+  } else showDone(stored);
 });
+sendButton.addEventListener('click', sendAnswer);
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const name = nameField.value.trim();
   if (!name) {
     showNameError(true);
-    done.hidden = true;
+    hideDone();
     nameField.focus();
     return;
   }
@@ -155,9 +220,10 @@ form.addEventListener('submit', (event) => {
   }
   state.rsvp = { name, attendance: attendanceField.value, count: countField.value, wish };
   const saved = writeState();
+  stored = saved;
   submitButton.textContent = saved ? LABEL_UPDATE : LABEL_FIRST;
-  if (saved) stateLine.textContent = STATE_SAVED;
-  showDone(saved ? DONE_SAVED : DONE_NOT_SAVED, saved);
+  hideDone();
+  showDone(saved);
   done.focus({ preventScroll: true });
   done.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   if (saved) stampSeal();

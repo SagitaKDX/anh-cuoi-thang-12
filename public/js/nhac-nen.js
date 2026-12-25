@@ -16,7 +16,9 @@ const PLAYER_HOST = 'https://www.youtube-nocookie.com';   // this host makes no 
 const VOLUME = 42;
 const LOAD_LIMIT = 15000;   // the player must be ready within this time
 const START_LIMIT = 2500;   // the sound must start within this time after the player is ready
-const STATUS_TIME = 9000;   // a visible line leaves after this time
+const STATUS_TIME = 9000;   // a line that asks for something leaves after this time
+const TELL_TIME = 5000;     // a line that only tells leaves sooner
+const STATUS_WAIT = 1500;   // the line waits this long after the film, so that the photograph has its moment
 const STORAGE_OFF = 'thiep-tat-nhac';
 
 const button = $('#music-btn');
@@ -32,6 +34,7 @@ let loading;                // the promise of the player
 let attempt = 0;
 let pausedAt = 0;
 let statusTimer = 0;
+let shownAt = 0;
 let panelOpener = info;
 let toldHowToStop = false;
 let resumeOnReturn = false;
@@ -57,12 +60,25 @@ function staysOff() {
   try { return localStorage.getItem(STORAGE_OFF) === '1'; } catch { return false; }
 }
 
-// A line for a screen reader; with visible: true everybody sees it for a while.
+// A line for a screen reader. With visible true or 'tell' everybody sees it for a while, on a slip under the button: after the film,
+// and until the guest scrolls on, so that it covers no words. A line break stands between its two sentences.
 function say(message, visible = false) {
   window.clearTimeout(statusTimer);
   status.textContent = message;
-  status.classList.toggle('is-shown', visible);
-  if (visible) statusTimer = window.setTimeout(() => status.classList.remove('is-shown'), STATUS_TIME);
+  status.classList.remove('is-shown');
+  if (visible) reveal(visible === 'tell' ? TELL_TIME : STATUS_TIME, inFilm());
+}
+const inFilm = () => document.documentElement.matches('.cover-on, .thiep-arrive');
+function reveal(time, waited) {
+  if (inFilm()) { statusTimer = window.setTimeout(reveal, 250, time, true); return; }
+  if (waited) { statusTimer = window.setTimeout(reveal, STATUS_WAIT, time, false); return; }
+  shownAt = window.scrollY;
+  status.classList.add('is-shown');
+  statusTimer = window.setTimeout(hideStatus, time);
+}
+function hideStatus() {
+  window.clearTimeout(statusTimer);
+  status.classList.remove('is-shown');
 }
 
 function openPanel(from) {
@@ -70,7 +86,7 @@ function openPanel(from) {
   panel.inert = false;
   panel.classList.add('is-expanded');
   info.setAttribute('aria-expanded', 'true');
-  status.classList.remove('is-shown');
+  hideStatus();
   if (mode === 'blocked') say(pressPlay.textContent);
   closeButton.focus({ preventScroll: true });
 }
@@ -96,13 +112,13 @@ function fail() {
   document.querySelector(`script[src="${API_URL}"]:not([data-ready])`)?.remove();
   panel.classList.add('is-failed');
   setMode('off');
-  say('Chưa mở được nhạc. Xin thử lại sau.', true);
+  say('Chưa mở được nhạc.\nXin thử lại sau.', true);
 }
 
 function blocked() {
   setMode('blocked');
   if (panel.classList.contains('is-expanded')) say(pressPlay.textContent);
-  else say('Nhạc chưa phát. Xin chạm nút nhạc để mở trình phát.', true);
+  else say('Nhạc chưa phát.\nXin chạm nút nhạc để mở trình phát.', true);
 }
 
 function loadApi() {
@@ -129,7 +145,7 @@ function onPlayerState(event) {
     setMode('playing');
     const tell = !toldHowToStop && !panel.classList.contains('is-expanded');
     toldHowToStop = true;
-    say(tell ? 'Đang phát nhạc. Chạm nút nốt nhạc để tắt.' : 'Đang phát I Do, 911 và Đức Phúc.', tell);
+    say(tell ? 'Đang phát nhạc.\nChạm nút nốt nhạc để tắt.' : 'Đang phát I Do, 911 và Đức Phúc.', tell && 'tell');
   } else if (event.data === states.PAUSED && mode === 'playing') {
     setMode('off');
     say('Nhạc nền đã tắt.');
@@ -193,6 +209,11 @@ function stopMusic() {
   player?.pauseVideo?.();
   say('Nhạc nền đã tắt.');
 }
+
+info.disabled = false;   // without this module the credit is only a line of text
+window.addEventListener('scroll', () => {
+  if (status.classList.contains('is-shown') && Math.abs(window.scrollY - shownAt) > 80) hideStatus();
+}, { passive: true });
 
 button.addEventListener('click', () => {
   if (wanted()) stopMusic();

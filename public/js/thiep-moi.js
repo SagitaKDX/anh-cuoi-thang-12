@@ -14,7 +14,8 @@
 //                    thiep-arrive (the hero plays its half of the film: css/portrait-depth.css, css/thiep-moi.css).
 // Classes on dialog#envelope: is-opening (the film runs), is-leaving (the cover fades), is-back (a replay: the cover fades in),
 //                    has-keys (the guest uses a keyboard: the full focus ring).
-// Class on .site-header: is-scrolled (the guest has left the top of the page).
+// Classes on .site-header: is-scrolled (the guest has left the top of the page), is-dusk (the header stands on the closing),
+//                    is-night (it stands on the dark part of the closing).
 // Storage: sessionStorage 'thiep-da-mo' = '1' after the guest opened or skipped the cover in this tab.
 
 const root = document.documentElement;
@@ -52,6 +53,7 @@ let arriveTimer = 0;
 let tappedAt = 0;
 let slowFrames = false;
 let pageShown = false;
+let readingAt = 0;        // where the guest was reading when a replay began
 
 const later = (run, delay) => { timers.push(window.setTimeout(run, delay)); };
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
@@ -155,6 +157,8 @@ function leave(fade) {
   cover.classList.add('is-leaving');
   // Without a film the hero stands complete under the cover before the cover clears.
   root.classList.remove('cover-on');
+  // A guest who leaves a replay without the film goes back to the line where the reading stopped.
+  if (isReplay && via === 'skip') window.scrollTo(0, readingAt);
   showPage();
   later(finish, fade);
 }
@@ -211,6 +215,7 @@ function skipCover() {
 
 function replayCover() {
   isReplay = true;
+  readingAt = window.scrollY;
   showCover();
 }
 
@@ -246,10 +251,23 @@ if (canCover) {
   });
 }
 
-// ---- Header ---- Transparent over the hero photograph; ivory once the guest has scrolled (css/thiep-moi.css).
+// Without <dialog> there is no scene to replay.
+if (!canCover) $('#replay-btn')?.setAttribute('hidden', '');
+
+// ---- Header ---- Transparent over the hero photograph; ivory once the guest has scrolled; without a ground over the closing (css/thiep-moi.css).
 if (header) {
   let ticking = false;
-  const ground = () => { ticking = false; header.classList.toggle('is-scrolled', window.scrollY > 24); };
+  const closing = $('.ket');
+  const words = $('.ket-cot > :first-child');
+  const ground = () => {
+    ticking = false;
+    header.classList.toggle('is-scrolled', window.scrollY > 24);
+    if (!closing || !words) return;
+    const foot = header.offsetHeight;
+    header.classList.toggle('is-dusk', closing.getBoundingClientRect().top < foot);
+    // The ridge begins about 120 px above the seal.
+    header.classList.toggle('is-night', words.getBoundingClientRect().top - 120 < foot);
+  };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(ground); } }, { passive: true });
   ground();
 }

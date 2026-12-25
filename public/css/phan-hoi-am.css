@@ -4,16 +4,15 @@
  * Local names: .hoi-am-* .don-* (reply), .luu-but-* .to-chuc .dong-ke (guest book), .ket-* (closing), .mung-* (gift), .music-*. */
 
 /* === rsvp ===
- * A sheet that lies on the bank of the river, in the last sun. The photograph is a detail of the couple's own picture, a little
- * out of focus: bright water behind the heading, the flowers beside the edge of the sheet. */
-.hoi-am { position: relative; overflow: hidden; overflow: clip; padding-bottom: var(--section); }
-.hoi-am-canh { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 390 / 690; }
-.hoi-am-canh img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
-.hoi-am-canh, .hoi-am-canh > * { -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.hoi-am-canh { -webkit-mask-image: linear-gradient(transparent, var(--mask-50) 12%, var(--mask) 30%, var(--mask) 62%, transparent); mask-image: linear-gradient(transparent, var(--mask-50) 12%, var(--mask) 30%, var(--mask) 62%, transparent); }
-.hoi-am-cot { position: relative; padding-top: 104px; }
-.hoi-am-to { margin: 236px calc(var(--space-sm) * -1) 0; padding: 48px 32px 60px; }
-.hoi-am-to > .frond { top: -150px; opacity: .3; }
+ * One sheet on the page, in the shadow of the frond. A small print of the autumn flowers from the river day is tucked under it. */
+.hoi-am { position: relative; overflow: hidden; overflow: clip; padding: 72px 0 var(--section); }
+.hoi-am-cot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 156px; column-gap: var(--space-md); }
+.hoi-am-cot > .title { position: relative; z-index: 1; align-self: center; padding-bottom: 40px; }
+.hoi-am-cot > .title > span { display: block; }
+.hoi-am-hoa { margin-bottom: -44px; }
+.hoi-am-hoa .photo-win { aspect-ratio: 3 / 4; }
+.hoi-am-to { grid-column: 1 / -1; margin: 0 calc(var(--space-sm) * -1); padding: 48px 32px 60px; }
+.hoi-am-to > .frond { top: -150px; opacity: .3; }   /* its top fades out before the section starts */
 
 .hoi-am-loi { text-align: center; }
 .hoi-am-loi .foil { margin-top: var(--space-lg); }
@@ -30,11 +29,14 @@
 .don-gioi-han { margin-top: var(--space-xs); color: var(--fg); }
 .don-bao { font-size: var(--text-note); line-height: 1.7; color: var(--fg-soft); }
 .don-gui { justify-self: center; }
+.don-gui-ghi { max-width: 24em; margin: calc(var(--space-md) * -1) auto 0; text-align: center; text-wrap: balance; }
+.don-gui-ghi:empty { display: none; }
+.don-chep { width: 100%; padding: var(--space-sm); border: 1px solid var(--rule); border-radius: var(--radius); background: none; color: var(--fg); font: 400 var(--text-field)/1.6 var(--sans); resize: none; }
 /* The answer is kept: the seal is pressed at the foot of the sheet. A message, not a control: it takes the focus only so that a
  * screen reader reads it. */
 .don-xong { display: grid; justify-items: center; gap: var(--space-md); padding-top: var(--space-xs); text-align: center; font: italic 500 var(--text-caption)/1.45 var(--serif); color: var(--fg); }
 .don-xong .seal { --size: 76px; }
-.don-xong span { max-width: 17em; text-wrap: balance; }
+.don-xong span { max-width: 17em; text-wrap: balance; white-space: pre-line; }
 
 @media (min-width: 700px) {
   .hoi-am-to { width: min(620px, 100%); margin-inline: auto; padding: 60px 72px 76px; }
@@ -42,19 +44,22 @@
   .don-doi > .field:first-child:has(+ [hidden]) { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) {
-  /* The photograph keeps the left of the page, from edge to light; the sheet lies over its right side. */
-  .hoi-am-canh { right: auto; width: min(47vw, 860px); top: 40px; bottom: 60px; aspect-ratio: auto; -webkit-mask-image: linear-gradient(transparent, var(--mask) 24%, var(--mask) 74%, transparent), linear-gradient(90deg, var(--mask) 48%, transparent 94%); mask-image: linear-gradient(transparent, var(--mask) 24%, var(--mask) 74%, transparent), linear-gradient(90deg, var(--mask) 48%, transparent 94%); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  .hoi-am-cot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); column-gap: var(--space-lg); align-items: start; padding-top: var(--section); }
-  .hoi-am-cot > .title { padding-top: 44px; }
-  .hoi-am-to { width: 100%; margin: 0; }
+  .hoi-am { padding-top: 152px; }
+  .hoi-am-cot { grid-template-columns: minmax(0, 1fr) minmax(0, 640px); grid-template-rows: auto 1fr; column-gap: var(--space-lg); }
+  .hoi-am-cot > .title { padding: 44px 0 0; }
+  .hoi-am-cot > .title > span { display: inline; }
+  /* The right edge of the print lies under the sheet. */
+  .hoi-am-hoa { grid-area: 2 / 1; justify-self: end; width: 288px; margin: 64px -64px 0 0; }
+  .hoi-am-to { grid-area: 1 / 2 / -1 / 2; width: 100%; margin: 0; }
   /* The frond comes in from the edge of the window, not from the edge of the sheet. */
   .hoi-am-to > .frond { right: calc(-1 * max(var(--gutter), (100vw - var(--container)) / 2)); width: 700px; }
 }
 
 /* === wishes ===
  * Loose leaves. --dong is one rule of the paper; the handwriting stands on the rules. */
-.luu-but { position: relative; overflow: hidden; overflow: clip; padding-block: 72px var(--section); }
-.luu-but-bong { z-index: 0; top: -40px; opacity: .3; }
+.luu-but { position: relative; overflow: hidden; overflow: clip; min-height: 580px; padding-block: 72px var(--section); }
+/* The shadow thins out before the end of the section, so no line cuts it. */
+.luu-but-bong { z-index: 0; top: 0; width: min(104vw, 430px); opacity: .3; -webkit-mask: linear-gradient(transparent, var(--mask) 22%, var(--mask) 56%, transparent 90%); mask: linear-gradient(transparent, var(--mask) 22%, var(--mask) 56%, transparent 90%); }
 .luu-but-cot { position: relative; }
 .luu-but-ten .written { margin-top: var(--space-sm); color: var(--accent); }
 .luu-but-trang { display: grid; gap: 28px; margin: 36px calc(var(--space-sm) * -1) 0; }
@@ -66,8 +71,6 @@
 }
 /* The blank leaf: the rules go on under the sentence and wait for a hand. */
 .to-trong .dong-ke { min-height: calc(var(--dong) * 7); color: var(--fg-soft); -webkit-mask: linear-gradient(var(--mask) 62%, var(--mask-25)); mask: linear-gradient(var(--mask) 62%, var(--mask-25)); }
-/* A sprig of betel and areca lies on the blank half of the leaf. */
-.to-trong > .trau-cau { --size: 148px; position: absolute; right: 22px; bottom: 26px; }
 .local-wish { margin: 0; }
 .local-wish-text { max-width: none; white-space: pre-line; overflow-wrap: anywhere; }
 .local-wish-name { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); margin-top: 20px; }
@@ -75,26 +78,22 @@
 .local-wish-name .seal { --size: 30px; }
 .luu-but-noi-luu { padding-inline: var(--space-sm); }
 @media (min-width: 900px) {
-  .luu-but { padding-top: 96px; }
+  .luu-but { min-height: 740px; padding-top: 96px; }
+  .luu-but-bong { width: 540px; }
   .luu-but-cot { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 56px; align-items: start; }
   .luu-but-ten { position: sticky; top: calc(var(--header-h) + 56px); padding-top: 40px; }
   .luu-but-trang { margin: 0; }
   .to-chuc { --dong: 46px; padding: 52px 64px 60px; }
   .dong-ke { font-size: 1.62rem; }
-  .to-trong > .trau-cau { --size: 190px; right: 44px; bottom: 34px; }
 }
 
 /* === footer ===
- * The ivory of the page becomes the haze over the river, the ridge goes dark, and the words stand in the night under it. */
-.ket { position: relative; overflow: hidden; overflow: clip; padding: 0 28px calc(44px + env(safe-area-inset-bottom)); text-align: center; background: var(--night); }
-.ket-troi { position: absolute; inset: 0; }
-.ket-troi::before { content: ''; position: absolute; left: 0; right: 0; top: 70px; height: 334px; background: url(../art/veil-end.webp) 50% 100% / cover; }
-.ket-troi::after {
-  content: ''; position: absolute; inset: 0;
-  background:
-    linear-gradient(var(--ivory) 0, var(--ivory) 70px, var(--dawn-a-96) 88px, var(--dawn-b-80) 112px, var(--dawn-c-54) 144px, var(--dawn-d-27) 180px, var(--dawn-e-9) 216px, var(--dawn-f-0) 250px),
-    linear-gradient(var(--night-0) 230px, var(--night-16) 296px, var(--night-56) 345px, var(--night-97) 398px, var(--night) 402px);
-}
+ * The paper of the page becomes the haze over the river, the ridge stands in it at its own sharpness, and the words stand in the
+ * night under it. The picture is never wider than 1300 px (its own size): on a larger screen its sides melt into the haze. */
+.ket { --anh: max(100%, 560px); --anh-top: 128px; position: relative; overflow: hidden; overflow: clip; padding: 0 28px calc(44px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent 70px, var(--night) 72px); }
+.ket-troi { position: absolute; inset: 0; background: linear-gradient(var(--ivory-0), var(--ivory) 70px, var(--dawn-1) 112px, var(--dawn-2) 164px, var(--dawn-3) 224px, var(--dawn-3) 300px, var(--night) 420px); }
+.ket-troi::before { content: ''; position: absolute; left: 50%; top: var(--anh-top); width: var(--anh); aspect-ratio: 1300 / 611; transform: translateX(-50%); background: url(../art/veil-end.webp) center / 100% 100%; -webkit-mask: linear-gradient(transparent, var(--mask) 42%); mask: linear-gradient(transparent, var(--mask) 42%); }
+.ket-troi::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--night-0) 268px, var(--night-42) 326px, var(--night-88) 372px, var(--night) 392px); }
 .ket-nang { z-index: 1; left: -14%; top: 20px; width: 130%; height: 300px; }
 .ket-cot { position: relative; display: grid; justify-items: center; padding-top: 328px; }
 /* The last warmth on the water. */
@@ -105,19 +104,15 @@
 .ket-loi { max-width: 21em; margin-top: 20px; color: var(--fg-soft); text-wrap: balance; }
 .ket-mung { margin-top: 40px; }
 .ket-ghi { max-width: 23em; margin-top: var(--space-md); text-wrap: balance; }
-.ket-nhac { min-height: 48px; white-space: nowrap; margin-top: 32px; font-size: var(--text-note); font-weight: 400; color: var(--fg-soft); }
+.ket-nhac { min-height: 48px; max-width: 100%; margin-top: 32px; font-weight: 400; color: var(--fg-soft); }
 @media (min-width: 600px) {
-  .ket { padding: 0 40px 72px; }
-  .ket-troi::before { top: 40px; height: 700px; background-position: 50% 78%; }
-  .ket-troi::after {
-    background:
-      linear-gradient(var(--ivory) 0, var(--ivory) 40px, var(--dawn-a-96) 68px, var(--dawn-b-80) 108px, var(--dawn-c-54) 160px, var(--dawn-d-27) 216px, var(--dawn-e-9) 270px, var(--dawn-f-0) 320px),
-      linear-gradient(var(--night-0) 360px, var(--night-42) 500px, var(--night-78) 620px, var(--night) 738px);
-  }
+  .ket { --anh: min(max(100%, 900px), 1300px); --anh-top: 64px; padding: 0 40px 72px; }
+  .ket-troi { background: linear-gradient(var(--ivory-0), var(--ivory) 70px, var(--dawn-1) 130px, var(--dawn-2) 210px, var(--dawn-3) 300px, var(--dawn-3) 400px, var(--night) 660px); }
+  .ket-troi::before { -webkit-mask: linear-gradient(transparent 12%, var(--mask) 50%), linear-gradient(90deg, transparent, var(--mask) 24%, var(--mask) 76%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(transparent 12%, var(--mask) 50%) intersect, linear-gradient(90deg, transparent, var(--mask) 24%, var(--mask) 76%, transparent); }
+  .ket-troi::after { background: linear-gradient(var(--night-0) 380px, var(--night-42) 480px, var(--night-88) 580px, var(--night) 640px); }
   .ket-cot { padding-top: 472px; }
   .ket-cot::before { left: 50%; right: auto; top: 400px; width: 1000px; height: 520px; margin-left: -500px; }
 }
-
 @media (min-width: 900px) { .ket-loi { max-width: none; } }
 
 /* === gift ===
@@ -162,19 +157,15 @@
 /* Without scripting the gift button can do nothing, so it leaves; the credit is a line of text. */
 html:not(.js) .ket-mung { display: none; }
 html:not(.js) .ket-ghi { margin-top: 32px; }
-html:not(.js) .ket-nhac { text-decoration: none; pointer-events: none; }
+.ket-nhac:disabled { color: var(--fg-soft); text-decoration: none; cursor: default; }
 
 /* === music ===
- * A line and a small sheet of paper under the header. */
+ * A line on a slip and a small sheet of paper, both under the header. */
 .music-status, .music-panel { position: fixed; z-index: var(--z-sticky); top: calc(var(--header-h) + var(--space-xs)); right: 14px; border-radius: var(--radius-sheet); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-small); }
-/* The line has no box: it stands in a band of mist that hangs under the header and melts into the photograph. */
-.music-status {
-  top: var(--header-h); left: 0; right: 0; padding: var(--space-md) var(--space-md) 32px; border-radius: 0; background: linear-gradient(var(--mist-warm-0), var(--mist-warm-86) 24%, var(--mist-warm-84) 60%, var(--mist-warm-0)); box-shadow: none;
-  font-size: var(--text-note); line-height: 1.5; text-align: center; text-wrap: balance; pointer-events: none;
-}
-@media (min-width: 900px) { .music-status { left: auto; width: 640px; padding-right: var(--gutter); text-align: right; -webkit-mask: linear-gradient(90deg, transparent, var(--mask) 45%); mask: linear-gradient(90deg, transparent, var(--mask) 45%); } }
-/* The line is always there for a screen reader; it shows only when the guest has something to do. */
-.music-status:not(.is-shown) { left: auto; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); box-shadow: none; white-space: nowrap; }
+/* The line: a small slip of paper under the button. js/nhac-nen.js shows it when the film has ended and takes it away after some seconds
+ * or on a scroll. It stays in the page without a sound or a shape for a screen reader. */
+.music-status { width: fit-content; max-width: calc(100% - 28px); padding: var(--space-xs) var(--space-md); font-size: var(--text-note); line-height: 1.45; text-align: right; white-space: pre-line; pointer-events: none; opacity: 0; transition: opacity .9s var(--settle); }
+.music-status.is-shown { opacity: 1; }
 .music-panel { width: min(328px, 100% - 28px); padding: var(--space-sm) 20px var(--space-sm); box-shadow: var(--shadow-sheet); transition: opacity .9s var(--settle), transform .9s var(--settle), visibility 0s; }
 /* Closed: out of sight and out of the tab order, but the player stays in the page, so the music goes on. */
 .music-panel:not(.is-expanded) { visibility: hidden; opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity .4s, transform .4s, visibility 0s .4s; }
@@ -185,15 +176,10 @@ html:not(.js) .ket-nhac { text-decoration: none; pointer-events: none; }
 .music-khung > * { display: block; width: 100%; height: 100%; border: 0; }
 .music-panel.is-failed .music-khung { display: none; }
 .music-panel .link { margin-top: var(--space-2xs); font-size: var(--text-note); }
-@media (prefers-reduced-motion: no-preference) {
-  .music-status.is-shown { animation: nhac-den .9s var(--settle) both; }
-}
-@keyframes nhac-den { from { opacity: 0; transform: translateY(-8px); } }
-
 /* === print === the reply, the player and the gift button have no use on paper. */
 @media print {
   .hoi-am, .music-status, .music-panel, .ket-mung, .ket-nhac { display: none; }
-  .luu-but { break-before: page; padding-block: var(--space-lg); }
+  .luu-but { min-height: 0; break-before: page; padding-block: var(--space-lg); }
   .ket { break-inside: avoid; }
   .ket-cot { padding-top: 328px; }
 }
