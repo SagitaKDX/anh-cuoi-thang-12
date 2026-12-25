@@ -14,11 +14,9 @@
 .album-print-garden .photo-win { aspect-ratio: 4 / 5; border-radius: var(--radius) 0 0 var(--radius); }
 .album-print-garden figcaption { padding-right: var(--gutter); text-align: right; }
 
-/* The family day closes the album: its caption stands at its side */
-.album-print-family { display: flex; align-items: flex-end; gap: var(--space-md); margin-top: 40px; }
-.album-print-family .photo-win { flex: none; width: 72%; aspect-ratio: 5 / 6; }
-.album-print-family figcaption { padding: 0; line-height: 1.3; }
-.album-print-family img { object-position: 46% 20%; }
+/* The family day closes the album: a wide print, its caption below */
+.album-print-family { margin-top: 56px; }
+.album-print-family .photo-win { aspect-ratio: 7 / 6; }
 
 /* js/photo-album.js moves the photograph in its window where the browser has no scroll timeline */
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -44,7 +42,6 @@
   .album-print-garden .photo-win { aspect-ratio: 4 / 5; border-radius: var(--radius); }
   .album-print-garden figcaption { padding-right: 0; }
   .album-print-family { grid-column: 8 / -1; grid-row: 3; width: auto; margin: 64px 0 0 var(--space-lg); }
-  .album-print-family .photo-win { width: 300px; }
 }
 
 /* One page: the river above, the garden and the family day side by side. */
