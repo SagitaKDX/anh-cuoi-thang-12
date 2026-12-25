@@ -1,57 +1,60 @@
-// scroll-moments.js: the shared reveal engine.
+// scroll-moments.js: the shared reveal engine, the drawn progress lines, the dust and the rest of ambient motion.
 //
-// Markup opts in with data-verb="hinge" | "polish" | "gild" | "stamp" | "leaf" (base states: css/scroll-moments.css).
-// The engine adds .is-shown once (and .is-done when the animation has ended), when 35% of the element is in view (or when it fills half of the viewport),
-// and only after the page is visible (html.thiep-open, event thiep:shown). Siblings that share a verb get --i = 0, 1, 2 ...
-// The engine sets html.moments when it starts; the start states hide nothing before that.
-// With prefers-reduced-motion: reduce it does nothing: the CSS then shows every final state. To add elements later, dispatch 'thiep:scan' on document.
+// ---- Reveal ---- Markup opts in with data-verb="rise" | "photo" | "fade" | "draw" | "stamp" (css/scroll-moments.css).
+// The engine adds .is-shown once, when the element enters the screen, and .is-done when it has settled. It starts only after the page
+// is visible (html.thiep-open, event thiep:shown). Pieces that enter together get --i = 0, 1, 2 ... (4 at most), so they
+// follow one another. A piece that the guest has already passed is in place at once.
+// The engine sets html.moments when it starts; the start states hide nothing before that. With prefers-reduced-motion: reduce
+// it does nothing: the CSS then shows every final state. To add elements later, dispatch 'thiep:scan' on document.
 const root = document.documentElement;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const waiting = new Set();
 const seen = new WeakSet();
+const LONGEST = 3000; // ms: the longest verb with its delay; after it every piece is at rest
 let observer;
 
-function show(element) {
+function show(element, order = 0) {
+  waiting.delete(element);
+  if (observer) observer.unobserve(element);
   if (element.classList.contains('is-shown')) return;
-  element.style.willChange = 'transform, opacity';
-  const settle = (event) => {
-    if (event && event.target !== element) return;
-    element.style.removeProperty('will-change');
-    element.classList.add('is-done');
-    element.removeEventListener('animationend', settle);
-    element.removeEventListener('animationcancel', settle);
-  };
-  element.addEventListener('animationend', settle);
-  element.addEventListener('animationcancel', settle);
-  window.setTimeout(settle, 2600);
+  if (order > 0) element.style.setProperty('--i', String(Math.min(order, 4)));
   element.classList.add('is-shown');
+  window.setTimeout(() => element.classList.add('is-done'), LONGEST);
+}
+function showAtOnce(element) {
+  waiting.delete(element);
+  if (observer) observer.unobserve(element);
+  element.classList.add('is-shown', 'is-done');
 }
 
 function scan() {
   const elements = [...document.querySelectorAll('[data-verb]')].filter((element) => !seen.has(element));
   if (!elements.length) return;
-  elements.forEach((element) => {
-    seen.add(element);
-    const verb = element.dataset.verb;
-    const peers = [...element.parentElement.children].filter((peer) => peer.dataset.verb === verb);
-    if (peers.length > 1) element.style.setProperty('--i', String(peers.indexOf(element)));
-  });
-  if (!('IntersectionObserver' in window)) { elements.forEach(show); return; }
+  elements.forEach((element) => { seen.add(element); });
+  if (!('IntersectionObserver' in window)) { elements.forEach(showAtOnce); return; }
   if (!observer) {
+    // The top margin reaches far above the screen: a piece that a jump or a fast scroll has passed also counts.
     observer = new IntersectionObserver((entries) => {
+      let order = 0;
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const viewport = entry.rootBounds ? entry.rootBounds.height : window.innerHeight;
-        if (entry.intersectionRatio < 0.35 && entry.intersectionRect.height < viewport * 0.5) return;
-        show(entry.target);
-        observer.unobserve(entry.target);
+        if (entry.boundingClientRect.bottom <= 0) { showAtOnce(entry.target); return; }
+        show(entry.target, order);
+        order += 1;
       });
-    }, { threshold: [0, 0.2, 0.35, 0.6, 1] });
+    }, { rootMargin: '40000px 0px -8% 0px' });
   }
-  elements.forEach((element) => observer.observe(element));
+  elements.forEach((element) => { waiting.add(element); observer.observe(element); });
 }
 
-// The hidden start states exist only under html.moments (css/scroll-moments.css), and only this function sets that class. So a
-// script that did not load leaves every piece in place. A piece that is in view at this moment has been seen: it stays as it is.
+// The last pieces of the page can stand in the lowest 8% of the screen: at the end of the page everything has arrived.
+function checkEnd() {
+  if (!waiting.size || window.innerHeight + window.scrollY < root.scrollHeight - 4) return;
+  let order = 0;
+  [...waiting].forEach((element) => { if (element.getClientRects().length) { show(element, order); order += 1; } });
+}
+
+// Only this function sets html.moments. A piece that is in view at this moment has been seen: it stays as it is.
 let armed = false;
 function arm() {
   if (reducedMotion.matches) return;
@@ -59,12 +62,13 @@ function arm() {
     document.querySelectorAll('[data-verb]').forEach((element) => {
       const box = element.getBoundingClientRect();
       if (box.height > 0 && box.bottom > 0 && box.top < window.innerHeight) {
-        element.classList.add('is-shown', 'is-done', 'is-seen');
+        element.classList.add('is-shown', 'is-done');
         seen.add(element);
       }
     });
     root.classList.add('moments');
     armed = true;
+    window.addEventListener('scroll', checkEnd, { passive: true });
   }
   scan();
 }
@@ -114,3 +118,36 @@ if (tracked.length) {
   });
   requestTrack();
 }
+
+// ---- Dust in the light ---- <div class="dust" data-dust="11">: a fixed spread of small lit points (css/base.css), 24 at most on the page.
+if (!reducedMotion.matches) {
+  let seed = 11;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let left = 24;
+  document.querySelectorAll('[data-dust]').forEach((box) => {
+    const count = Math.min(Number(box.dataset.dust) || 0, left);
+    left -= count;
+    for (let i = 0; i < count; i += 1) {
+      const point = document.createElement('i');
+      const wide = i % 4 === 0;
+      const size = `${(wide ? 12 + random() * 20 : 2.5 + random() * 4).toFixed(1)}px`;
+      Object.assign(point.style, {
+        left: `${(random() * 100).toFixed(1)}%`, top: `${(18 + random() * 72).toFixed(1)}%`, width: size, height: size,
+        animationDuration: `${(13 + random() * 13).toFixed(1)}s`, animationDelay: `-${(random() * 24).toFixed(1)}s`,
+      });
+      point.style.setProperty('--o', (wide ? 0.1 + random() * 0.14 : 0.35 + random() * 0.4).toFixed(2));
+      point.style.setProperty('--x', `${((random() - 0.3) * 70).toFixed(0)}px`);
+      point.style.setProperty('--y', `${(-40 - random() * 90).toFixed(0)}px`);
+      box.append(point);
+    }
+  });
+}
+
+// ---- Rest ---- Ambient motion inside [data-ambient] runs only while the element is on the screen; in a hidden tab nothing moves.
+if ('IntersectionObserver' in window) {
+  const ambient = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle('is-resting', !entry.isIntersecting));
+  });
+  document.querySelectorAll('[data-ambient]').forEach((element) => ambient.observe(element));
+}
+document.addEventListener('visibilitychange', () => root.classList.toggle('is-asleep', document.hidden));

@@ -1,62 +1,57 @@
-/* photo-album.css: the album (#album): a wall of dark amber lacquer ("cánh gián") with sprinkled gold leaf, and three prints
- * framed like lacquer paintings.
- * .album-khung is the wooden frame (gold line outside, gold line at the picture), .album-window clips the photograph and
- * carries data-verb="polish" (css/scroll-moments.css): the amber veil clears once and one gloss band crosses once.
- * Two speeds: the frame scrolls with the page, the photograph inside follows up to 14 px behind (--album-shift, js/photo-album.js).
- * The photograph is 14 px taller than its window at the top and at the foot for that.
- * No print is wider than 500 px: the files are 1000 px wide. If --canh-gian becomes paper, see the note in tokens.css. */
-.album-section { position: relative; isolation: isolate; padding-block: var(--section-gap) var(--section-gap-l); background: var(--rac-vang) 50% 0 / 720px 310px repeat-x, var(--nen-canh-gian); }
-/* A pool of warm light on the wall behind the large print */
-.album-section::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(70% 44rem at 28% 24rem, var(--anh-nang-08), var(--anh-nang-0)); pointer-events: none; }
-.album-wall { display: grid; row-gap: var(--space-xl); }
-.album-cum { white-space: nowrap; }
-.album-print { width: 100%; max-width: 500px; }
+/* photo-album.css: the album. Three photographs without frames, each at its own size.
+ * Phones: the veil fills the screen from side to side and the heading stands in its sky; then an uneven pair.
+ * Wide screens: the veil runs out of the left edge, the garden stands lower at the right, the family day is the small print.
+ * The graded copies are art/album-*.webp; the originals in photos/ are not changed. */
+.album-section { position: relative; padding-block: var(--section); overflow: clip; }
+.album-title { position: relative; z-index: 1; }
 
-.album-khung { padding: var(--space-xs); background: linear-gradient(180deg, var(--canh-gian-go-cao), var(--canh-gian-go) 22%, var(--canh-gian-day)); box-shadow: 0 0 0 1px var(--vang-quy-55), inset 0 1px 0 var(--anh-nang-14), var(--shadow-print); }
-.album-window { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--canh-gian-day); outline: 1px solid var(--vang-quy); outline-offset: 1px; }
-.album-window img { position: absolute; inset: -14px 0 auto; width: 100%; height: calc(100% + 28px); object-fit: cover; object-position: var(--khuon, 50% 50%); transform: translateY(var(--album-shift, 0px)); }
+.album-print-veil { margin: -48px calc(var(--gutter) * -1) 0; }
+.album-print-veil .photo-win { aspect-ratio: 390 / 640; background: none; -webkit-mask: linear-gradient(transparent, var(--mask-50) 11%, var(--mask) 26%); mask: linear-gradient(transparent, var(--mask-50) 11%, var(--mask) 26%); }
+.album-print-veil img { object-position: 60% 60%; }
+.album-print-veil figcaption { padding-inline: var(--gutter); }
 
-/* The crop keeps both faces, the veil and the train in every frame. */
-.album-print-veil { --khuon: 50% 100%; }
-.album-print-garden { --khuon: 50% 78%; }
-.album-print-garden img { filter: saturate(0.8) sepia(0.22) contrast(1.03); }
-.album-print-family { --khuon: 50% 40%; }
+.album-print-garden { width: calc(88% + var(--gutter)); margin: 72px calc(var(--gutter) * -1) 0 auto; }
+.album-print-garden .photo-win { aspect-ratio: 352 / 470; border-radius: var(--radius) 0 0 var(--radius); }
+.album-print-garden img { object-position: 50% 84%; }
+.album-print-garden figcaption { padding-right: var(--gutter); text-align: right; }
 
-.album-print figcaption { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-md); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: var(--text-written); line-height: 1.35; color: var(--vang-nhat); }
-.album-print .seal { --size: 22px; }
-.album-print figcaption span { text-wrap: balance; }
+/* The small print stands beside the caption of the garden and closes the pair */
+.album-print-family { width: 54%; margin-top: var(--space-sm); }
+.album-print-family .photo-win { aspect-ratio: 5 / 6; }
+.album-print-family figcaption { white-space: nowrap; }
+.album-print-family img { object-position: 46% 20%; }
 
-/* Phones: the two smaller prints hang to the right and to the left. */
-@media (max-width: 37.49rem) {
-  .album-print-garden, .album-print-family { width: 78%; }
-  .album-print-garden { justify-self: end; }
+/* js/photo-album.js moves the photograph in its window where the browser has no scroll timeline */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports not (animation-timeline: view()) {
+    .album-window > img { transform: scale(1.1) translateY(var(--album-shift, 0)); }
+  }
 }
-/* From 600 px: the large print under the heading, the two smaller ones beside it. */
-@media (min-width: 37.5rem) {
-  .album-wall { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr auto; column-gap: var(--space-xl); align-items: start; }
-  .album-title { grid-column: 1; grid-row: 1; font-size: min(var(--text-section), 5.7vw); }
-  .album-print-veil { grid-column: 1; grid-row: 2 / 4; }
-  .album-print-garden { grid-column: 2; grid-row: 1 / 3; }
-  .album-print-family { grid-column: 2; grid-row: 3; }
+
+@media (min-width: 640px) and (max-width: 899.98px) {
+  .album-print-veil .photo-win { aspect-ratio: 1 / 1.24; }
+  .album-print-garden { width: 62%; }
+  .album-print-family { width: 40%; margin-top: -120px; }
 }
-/* From 900 px: the heading has its own row on the centre axis, above the three prints. */
-@media (min-width: 56.25rem) {
-  .album-wall { grid-template-rows: auto auto 1fr; }
-  .album-title { grid-column: 1 / -1; font-size: var(--text-section); text-align: center; }
-  .album-print-veil { grid-row: 2 / 4; }
-  .album-print-garden { grid-row: 2; }
+
+@media (min-width: 900px) {
+  .album-wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-lg); }
+  .album-title { grid-column: 1 / 8; grid-row: 1; align-self: start; }
+  .album-print-veil { --bleed: max(var(--gutter), 50vw - var(--container) / 2); grid-column: 1 / 8; grid-row: 2 / 4; margin: -84px 0 0 calc(var(--bleed) * -1); }
+  .album-print-veil .photo-win { aspect-ratio: auto; height: clamp(720px, 76vw, 1080px); }
+  .album-print-veil figcaption { padding-left: var(--bleed); }
+  .album-print-garden { grid-column: 8 / -1; grid-row: 1 / 3; width: auto; margin: var(--space-lg) 0 0 var(--space-lg); }
+  .album-print-garden .photo-win { aspect-ratio: 440 / 610; border-radius: var(--radius); }
+  .album-print-garden figcaption { padding-right: 0; }
+  .album-print-family { grid-column: 9 / 12; grid-row: 3; width: auto; margin: 64px 0 0 -48px; }
 }
-/* From 1100 px: a wall of 5, 4 and 3 columns. The garden hangs from the head of the large print; the smallest shares its foot. */
-@media (min-width: 68.75rem) {
-  .album-wall { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: var(--gap-columns); }
-  .album-print-veil { grid-column: 1 / 6; grid-row: 2; }
-  .album-print-garden { grid-column: 6 / 10; }
-  .album-print-family { grid-column: 10 / 13; grid-row: 2; align-self: end; }
-  .album-khung { padding: var(--space-sm); }
-  .album-print-garden .album-window { --i: 2; }
-  .album-print-family .album-window { --i: 4; }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .album-khung { transition: transform var(--dur-long) var(--ease-out); }
-  .album-print:hover .album-khung { transform: translateY(-4px); }
+
+/* One page: the river above, the garden and the family day side by side. */
+@media print {
+  .album-section { break-before: page; padding-block: var(--space-lg); }
+  .album-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .album-title, .album-print-veil { grid-column: 1 / -1; grid-row: auto; }
+  .album-print-veil .photo-win { aspect-ratio: auto; height: 460px; }
+  .album-print-garden, .album-print-family { grid-column: auto; grid-row: auto; width: auto; margin: 32px 0 0; }
+  .album-print-garden .photo-win, .album-print-family .photo-win { aspect-ratio: auto; height: 300px; }
 }

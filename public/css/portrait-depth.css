@@ -1,36 +1,68 @@
-/* portrait-depth.css: the hero photograph (figure.hero-portrait > .portrait-mat > img).
- * It is the picture the doors open onto, so its place never changes between the opening and the page.
- * Phones: full width under the header, min(60svh, 520px) high. From 900 px: the middle part of the three-part screen,
- * in a red lacquer frame, with its caption under it. The source is 1000 px wide, so the photograph is never wider than 500 px there.
- * Arrival (html.thiep-arrive): the amber veil clears from the picture and one gloss band crosses it once.
- * Pointer (js/portrait-depth.js, desktop only): the picture shifts by a few pixels inside its frame. */
-.hero-portrait { position: relative; }
-.portrait-mat { position: relative; overflow: hidden; height: min(60vh, 520px); background: var(--canh-gian); border-bottom: 1px solid var(--vang-quy); }
-@supports (height: 100svh) { .portrait-mat { height: min(60svh, 520px); } }
-.portrait-mat img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 58% 38%; }
-/* The amber veil (mài lộ) and the gloss band. Both are clear at rest. */
-.portrait-mat::after { content: ""; position: absolute; inset: 0; background: var(--mai-lo); opacity: 0; pointer-events: none; }
-.portrait-mat::before { content: ""; position: absolute; z-index: 1; inset-block: -10%; left: 0; width: 40%; background: var(--nen-bong); opacity: 0; transform: translateX(-120%) skewX(-8deg); pointer-events: none; }
-/* Phones keep the caption for assistive technology only. */
-.hero-portrait figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* A phone in landscape: an upright picture as high as the screen under the header. */
-@media (max-height: 479px) and (min-width: 37.5rem) {
-  .portrait-mat { height: calc(100vh - var(--header-h) - 1px); border-bottom: 0; }
-  @supports (height: 100svh) { .portrait-mat { height: calc(100svh - var(--header-h) - 1px); } }
+/* portrait-depth.css: the photograph of the hero, the close embrace in the last sun, and its light.
+ * Layers inside .hero-shot, from the back: .hero-depth (a few pixels against the pointer, js/portrait-depth.js) >
+ * .hero-push (the push-in of the opening film) > .hero-idle (the slow push-in that never ends) > the photograph and its soft copy;
+ * then the sun (.hero-depth::after), the grain, the dust and the ivory mist that melts the photograph into the page (.hero-shot::before).
+ * html.js.cover-on: the cover is up. html.js.thiep-arrive: the film runs (times: css/opening-album.css). The base rules are the final state. */
+.hero-shot { position: relative; grid-area: 1 / 1; isolation: isolate; height: calc(var(--vh) * 100); overflow: hidden; overflow: clip; background: var(--ivory-low); }
+.hero-depth, .hero-push, .hero-idle { position: absolute; inset: 0; }
+.hero-push, .hero-idle { transform-origin: 52% 36%; }
+.hero-push { transform: scale(1.06); }
+.hero-img { position: absolute; left: 0; top: -8%; width: 100%; height: 108%; object-fit: cover; object-position: 46% 50%; }
+.hero-soft { display: none; }
+html.js:is(.cover-on, .thiep-arrive) .hero-soft { display: block; }
+.hero-depth::after {
+  content: ''; position: absolute; left: -45%; top: -22%; width: 150%; height: 74%; opacity: .6;
+  background: radial-gradient(closest-side, var(--sun-a-75), var(--sun-b-30) 45%, var(--sun-c-0));
+}
+.hero-shot::before {
+  content: ''; z-index: 1; position: absolute; left: 0; right: 0; bottom: -1px; height: 53%;
+  background: linear-gradient(var(--mist-a-0), var(--mist-a-14) 12%, var(--mist-a-60) 27%, var(--mist-b-93) 39%, var(--mist-c-98_5) 50%, var(--ivory) 62%);
 }
 
-@media (min-width: 56.25rem) and (min-height: 480px) {
-  .hero-portrait { grid-column: 2; grid-row: 1 / 5; height: var(--hero-h); box-shadow: 0 14px 26px var(--bong-son-28); }
-  .portrait-mat { height: 100%; border-bottom: 0; }
-  /* The lacquer frame is drawn over the edge of the picture: dark line, red body, gold line. */
-  .hero-portrait::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--son-toi), inset 0 0 0 6px var(--son), inset 0 0 0 7px var(--vang-sang-75), inset 0 0 0 8px var(--son-bong-34); pointer-events: none; }
-  .portrait-mat img { inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); transform: translate3d(var(--portrait-x, 0px), var(--portrait-y, 0px), 0); }
-  .hero-portrait.is-live .portrait-mat img { will-change: transform; }
-  .hero-portrait figcaption { position: absolute; left: 0; right: 0; top: 100%; width: auto; height: auto; overflow: visible; clip-path: none; margin-top: var(--space-sm); font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: var(--text-caption); line-height: 1.44; color: var(--muc-nhat); text-align: center; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero-idle { animation: hero-idle 28s var(--breath) infinite alternate; }
+  .hero-depth::after { animation: hero-sun 13s var(--breath) infinite alternate; }
+
+  /* Behind the cover: soft, unmisted, still. */
+  html.js.cover-on:not(.thiep-arrive) .hero-push { transform: none; }
+  html.js.cover-on:not(.thiep-arrive) .hero-shot::before { opacity: 0; transform: translateY(60%); }
+  html.js.cover-on:not(.thiep-arrive) .hero-shot *, html.js.cover-on:not(.thiep-arrive) .hero-depth::after { animation-play-state: paused; }
+  html.js:is(.cover-on, .thiep-arrive) .hero-idle { animation: none; }
+
+  /* The film */
+  html.js.thiep-arrive .hero-push { animation: hero-push 3.7s .4s cubic-bezier(.2, .5, .3, 1) both; }
+  html.js.thiep-arrive .hero-soft { animation: hero-out .95s 1.1s cubic-bezier(.4, 0, .4, 1) both; }
+  html.js.thiep-arrive .hero-shot::before { animation: hero-mist 1.6s 1.5s var(--settle) both; }
+}
+@keyframes hero-idle { to { transform: scale(1.055); } }
+@keyframes hero-sun { from { opacity: .42; transform: translate(-3%, -2%); } to { opacity: .85; transform: translate(9%, 4%) scale(1.06); } }
+@keyframes hero-push { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes hero-out { to { opacity: 0; } }
+@keyframes hero-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hero-mist { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
+
+@media (max-height: 700px) and (max-width: 699px) {
+  .hero-img { top: -15%; height: 115%; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.thiep-arrive .portrait-mat::after { animation: verb-veil var(--dur-polish) var(--ease-develop) calc(350ms - var(--arrive-lead, 0ms)) both; }
-  html.thiep-arrive .portrait-mat::before { animation: verb-gloss var(--dur-gloss) var(--ease-in-out) calc(1350ms - var(--arrive-lead, 0ms)) both; }
+/* Wide screens: the photograph keeps its size at the right and melts into the ivory at the left. */
+@media (min-width: 600px) and (min-aspect-ratio: 1/1) {
+  .hero-shot { margin-left: 42%; }
+  .hero-img { top: 0; height: 100%; object-position: 50% 36%; }
+  .hero-push, .hero-idle { transform-origin: 52% 40%; }
+  .hero-depth::after { left: -30%; top: -20%; width: 110%; height: 90%; }
+  .hero-shot::before {
+    top: 0; bottom: 0; right: auto; left: -1px; width: 50%; height: auto;
+    background: linear-gradient(90deg, var(--ivory) 7%, var(--ivory-98_5) 15%, var(--ivory-92) 25%, var(--ivory-75) 38%, var(--ivory-48) 53%, var(--ivory-20) 71%, var(--ivory-5) 88%, var(--ivory-0));
+  }
+  .hero-shot::after {
+    content: ''; z-index: 1; position: absolute; left: 0; right: 0; bottom: -1px; height: 26%;
+    background: linear-gradient(var(--ivory-0), var(--ivory-16) 28%, var(--ivory-56) 60%, var(--ivory-92) 86%, var(--ivory));
+  }
+}
+@media screen and (min-width: 600px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+  /* The beam uncovers photograph and paper together. */
+  html.js:is(.cover-on, .thiep-arrive) .hero-shot::before { opacity: 1; transform: none; animation: none; }
+  html.js.cover-on:not(.thiep-arrive) .hero-shot::after { opacity: 0; }
+  html.js.thiep-arrive .hero-shot::after { animation: hero-in 1.6s 1.5s var(--settle) both; }
 }

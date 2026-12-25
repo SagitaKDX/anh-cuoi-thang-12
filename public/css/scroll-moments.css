@@ -1,78 +1,29 @@
-/* scroll-moments.css: the base states of the motion verbs. js/scroll-moments.js adds .is-shown once per element.
+/* scroll-moments.css: how things arrive. js/scroll-moments.js adds .is-shown once to each element.
  *
- * Markup opts in with data-verb. The final state is the default CSS state. The hidden start states exist only under
- * html.js.moments (the engine sets .moments when it runs), and only on a screen. With scripting off, with a script that did not
- * load, with prefers-reduced-motion: reduce, or on paper, nothing below applies and every piece is in place at once.
- *   data-verb="hinge"   lacquer pieces. Swings in about an edge: data-hinge="left" (default), "right" or "top".
- *   data-verb="polish"  photographs. Put it on the element that clips the image: an amber veil clears and one gloss band crosses.
- *   data-verb="gild"    gold text on lacquer. Arrives in three steps.
- *   data-verb="stamp"   seals and the Song Hỷ print. Scale 1.08 to 1 with opacity.
- *   data-verb="leaf"    yesterday's calendar leaf (aria-hidden, position: absolute over today's leaf). It shows only until it has
- *                       torn away; its final state is visibility: hidden. Do not set visibility on it in a section stylesheet.
- * The script adds .is-done when the animation of an element has ended.
- * Siblings that share a verb start one after another: the script sets --i (0, 1, 2 ...) on each.
- * Text on paper takes no verb.
- */
-[data-verb="leaf"] { visibility: hidden; }
+ * Markup opts in with data-verb. The final state is the normal CSS state. The hidden start states exist only under
+ * html.js.moments (only the engine sets .moments) and only on a screen without reduced motion. So with no script, with a
+ * script that did not load, with prefers-reduced-motion: reduce, or on paper, every piece is in place at once.
+ *   data-verb="rise"   words and small pieces: a soft rise of 14 px
+ *   data-verb="photo"  a figure.photo or i.paper-bg: a rise of 16 px and a very slow settle in scale
+ *   data-verb="fade"   a piece that must not move
+ *   data-verb="draw"   a gold hairline (.foil): it draws from its centre
+ *   data-verb="stamp"  the seal and the Song Hỷ: pressed onto the paper, scale 1.1 to 1, no bounce
+ * Pieces that come into view together follow one another: the engine sets --i (0 to 4). Add time with --wait: .3s.
+ * The motion is a transition, so an element that already has a transition of its own needs a wrapper for the verb only if both
+ * must run at the same moment: after .is-done the element has its own transition again. */
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* hinge */
-  html.js.moments [data-verb="hinge"] { --hinge-turn: -68deg; transform-origin: 0 50%; }
-  html.js.moments [data-verb="hinge"][data-hinge="right"] { --hinge-turn: 68deg; transform-origin: 100% 50%; }
-  html.js.moments [data-verb="hinge"][data-hinge="top"] { transform-origin: 50% 0; }
-  html.js.moments [data-verb="hinge"]:not(.is-shown) { opacity: 0; transform: perspective(900px) rotateY(var(--hinge-turn)); }
-  html.js.moments [data-verb="hinge"][data-hinge="top"]:not(.is-shown) { transform: perspective(900px) rotateX(-68deg); }
-  html.js.moments [data-verb="hinge"].is-shown { animation: verb-hinge var(--dur-hinge) var(--ease-out) calc(var(--i, 0) * var(--gap-hinge)) both; }
-  html.js.moments [data-verb="hinge"][data-hinge="top"].is-shown { animation-name: verb-hinge-top; }
+  html.js.moments [data-verb]:not(.is-shown) { opacity: 0; }
+  html.js.moments [data-verb="rise"]:not(.is-shown) { transform: translateY(14px); }
+  html.js.moments [data-verb="photo"]:not(.is-shown) { transform: translateY(16px) scale(.985); }
+  html.js.moments [data-verb="draw"]:not(.is-shown) { transform: scaleX(0); }
+  html.js.moments [data-verb="stamp"]:not(.is-shown) { transform: scale(1.1); }
 
-  /* polish */
-  html.js.moments [data-verb="polish"] { position: relative; overflow: hidden; }
-  html.js.moments [data-verb="polish"]::after { content: ""; position: absolute; inset: 0; background: var(--mai-lo); opacity: 0; pointer-events: none; }
-  html.js.moments [data-verb="polish"]:not(.is-shown)::after { opacity: 0.8; }
-  html.js.moments [data-verb="polish"]::before { content: ""; position: absolute; z-index: 1; inset-block: -10%; left: 0; width: 40%; background: var(--nen-bong); opacity: 0; transform: translateX(-120%) skewX(-8deg); pointer-events: none; }
-  html.js.moments [data-verb="polish"].is-shown::after { animation: verb-veil var(--dur-polish) var(--ease-develop) calc(var(--i, 0) * var(--gap-hinge)) both; }
-  html.js.moments [data-verb="polish"].is-shown::before { animation: verb-gloss var(--dur-gloss) var(--ease-in-out) calc(var(--dur-long) + var(--i, 0) * var(--gap-hinge)) both; }
+  html.js.moments [data-verb].is-shown:not(.is-done) {
+    --t: var(--dur-rise);
+    transition: opacity var(--t) var(--settle) calc(var(--wait, 0s) + var(--i, 0) * var(--gap)), transform var(--t) var(--settle) calc(var(--wait, 0s) + var(--i, 0) * var(--gap));
+  }
+  html.js.moments [data-verb="photo"].is-shown:not(.is-done) { --t: var(--dur-photo); }
+  html.js.moments [data-verb="stamp"].is-shown:not(.is-done) { --t: var(--dur-stamp); }
 
-  /* gild */
-  html.js.moments [data-verb="gild"]:not(.is-shown) { opacity: 0; }
-  html.js.moments [data-verb="gild"].is-shown { animation: verb-gild var(--dur-gild) steps(3, end) calc(var(--i, 0) * var(--gap-gild)) both; }
-
-  /* stamp */
-  html.js.moments [data-verb="stamp"]:not(.is-shown) { opacity: 0; transform: scale(1.08); }
-  html.js.moments [data-verb="stamp"].is-shown { animation: verb-stamp var(--dur-short) var(--ease-out) calc(var(--i, 0) * var(--gap-gild)) both; }
-
-  /* At rest: the animation leaves with .is-done, so no lacquer piece or text keeps a 3D layer. */
-  html.js.moments :is([data-verb="hinge"], [data-verb="gild"], [data-verb="stamp"]).is-shown.is-done { animation: none; }
-  /* A piece that was in view before the engine started was already seen: it takes no entrance (js/scroll-moments.js). */
-  html.js.moments .is-seen[data-verb], html.js.moments .is-seen[data-verb]::before, html.js.moments .is-seen[data-verb]::after { animation: none; }
-
-  /* leaf */
-  html.js.moments [data-verb="leaf"]:not(.is-done) { visibility: visible; transform-origin: 50% 0; }
-  html.js.moments [data-verb="leaf"].is-shown { animation: verb-leaf var(--dur-lift) var(--ease-in) both; pointer-events: none; }
-}
-
-@keyframes verb-hinge {
-  from { opacity: 0; transform: perspective(900px) rotateY(var(--hinge-turn)); }
-  30% { opacity: 1; }
-  72% { transform: perspective(900px) rotateY(calc(var(--hinge-turn) / -17)); }
-  to { opacity: 1; transform: perspective(900px) rotateY(0deg); }
-}
-@keyframes verb-hinge-top {
-  from { opacity: 0; transform: perspective(900px) rotateX(-68deg); }
-  30% { opacity: 1; }
-  72% { transform: perspective(900px) rotateX(4deg); }
-  to { opacity: 1; transform: perspective(900px) rotateX(0deg); }
-}
-@keyframes verb-veil { from { opacity: 0.8; } to { opacity: 0; } }
-@keyframes verb-gloss {
-  from { opacity: 0; transform: translateX(-120%) skewX(-8deg); }
-  20%, 80% { opacity: 1; }
-  to { opacity: 0; transform: translateX(320%) skewX(-8deg); }
-}
-@keyframes verb-gild { from { opacity: 0; } to { opacity: 1; } }
-@keyframes verb-stamp { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
-@keyframes verb-leaf {
-  from { opacity: 1; transform: perspective(700px) rotateX(0deg) translateY(0); }
-  45% { opacity: 1; transform: perspective(700px) rotateX(38deg) translateY(-6%); }
-  to { opacity: 0; transform: perspective(700px) rotateX(64deg) translateY(-42%); }
 }

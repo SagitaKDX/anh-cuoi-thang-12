@@ -1,4 +1,4 @@
-// thiep-moi.js: the page bootstrap and the cover state machine. Nothing else lives here.
+// thiep-moi.js: the page bootstrap, the cover state machine and the ground of the header. Nothing else lives here.
 // Other modules never import this file. They listen to its events and read its classes.
 //
 // Events (dispatched on document):
@@ -7,13 +7,14 @@
 //                via: 'open' (#open-btn or #open-seal), 'skip' (#skip-envelope or Escape), 'start' (the page started open).
 //                music is true only for via 'open' on the first opening; false on skip, on a replay and on a start without cover.
 //   thiep:shown  detail { via, replay }
-//                The page is visible now: the glare starts to clear, the cover starts to fade, or there is no cover.
+//                The guest has the page now: the film has ended, the cover starts to fade, or there is no cover.
 //                The reveal engine waits for it.
 // Classes on <html>: js (inline script), cover-pending (inline script, until the cover is up or the page starts open),
 //                    cover-on (the cover dialog is open), thiep-open (the page was shown at least once), modal-open (scroll lock),
-//                    thiep-arrive (a real opening runs its follow-through in the hero; with thiep-arrive-flat for the simple opening).
-// Classes on dialog#envelope: is-opening (from the tap to the end), is-3d (the full opening, set on the tap),
-//                    is-leaving (the cover cross-fades).
+//                    thiep-arrive (the hero plays its half of the film: css/portrait-depth.css, css/thiep-moi.css).
+// Classes on dialog#envelope: is-opening (the film runs), is-leaving (the cover fades), is-back (a replay: the cover fades in),
+//                    has-keys (the guest uses a keyboard: the full focus ring).
+// Class on .site-header: is-scrolled (the guest has left the top of the page).
 // Storage: sessionStorage 'thiep-da-mo' = '1' after the guest opened or skipped the cover in this tab.
 
 const root = document.documentElement;
@@ -21,29 +22,28 @@ const $ = (selector) => document.querySelector(selector);
 const cover = $('#envelope');
 const page = $('#invitation');
 const hint = $('#cover-hint');
+const header = $('.site-header');
+const themeColor = $('meta[name="theme-color"]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const shortScreen = window.matchMedia('(max-height: 479px)');
 
-// ---- Opening timing, in milliseconds after the tap. css/opening-album.css holds the same numbers: change both together. ----
+// ---- Timing, in milliseconds. The film itself lives in css/opening-album.css: its length is the custom property --film there. ----
 const TIMING = Object.freeze({
-  press: 120,            // the medallion presses (scale 1 to .97)
-  lift: 520,             // the medallion rises to the lintel
-  shown: 1150,           // full opening: the glare starts to clear and the page is visible under it
-  done: 2600,            // full opening: the view is through the door and the leaves have faded (CSS, 2300 to 2560); the dialog closes, the page scrolls
-  flatShown: 1000,       // simple opening: the glare starts to clear
-  flatLeave: 1700,       // simple opening: the cover starts its cross-fade (ends 200 ms later)
-  settle: 4400,          // the last follow-through in the hero has ended
-  fade: 200,             // cross-fade of the cover: end of the simple opening, skip, reduced motion
-  secondTap: 600,        // a second tap on the door this long after the first ends the opening at once
-  readableBy: 3200,      // limit: the page is readable and scrolls this long after the tap
-  followThroughBy: 4400, // limit: the last follow-through ends
-  skipBy: 300,           // limit: skip shows the page within this time
+  film: 4100,       // used only when --film cannot be read
+  failsafe: 1500,   // the page opens this long after the film should have ended, if the film stalls
+  hint: 750,        // the hint has faded: its text becomes the greeting for a screen reader
+  secondTap: 600,   // a second tap this long after the first ends the cover at once
+  skip: 300,        // fade of the cover: "Xem thiệp ngay", Escape, a second tap
+  plain: 600,       // fade of the cover: reduced motion
+  calm: 900,        // fade of the cover: a phone that cannot play the film
+  back: 600,        // a replay: the cover fades in, then the page under it goes to the top
 });
-const HINT_IDLE = 'Chạm vào chữ Song Hỷ để mở cửa. Thiệp có nhạc nền.';
+const HINT_IDLE = 'Chạm nhẹ vào dấu son. Thiệp có nhạc nền.';
 const HINT_OPENING = 'Kính mời quý khách.';
 const STORAGE_OPENED = 'thiep-da-mo';
+const COLOR_DUSK = '#5f3a25';   // --dusk
+const COLOR_PAGE = '#f8f0e1';   // --ivory
 
-// 'closed' (cover up, waiting), 'opening', 'leaving', 'open' (no cover).
+// 'closed' (cover up, waiting), 'opening' (the film runs), 'leaving' (the cover fades), 'open' (no cover).
 let state = 'open';
 let isReplay = false;
 let via = 'start';
@@ -67,40 +67,46 @@ function syncScrollLock() {
   root.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
 }
 
-// The full opening needs 3D transforms and a device that can move four large layers. A phone in landscape
-// has its own layout (the door on the left), which the simple opening serves.
-function canSwing() {
-  if (!window.CSS || !CSS.supports('transform-style', 'preserve-3d')) return false;
-  if (shortScreen.matches || slowFrames) return false;
-  if (navigator.deviceMemory && navigator.deviceMemory <= 2) return false;
-  return true;
+// A very weak phone gets a calm fade in place of the film.
+function canFilm() {
+  if (slowFrames) return false;
+  return !(navigator.deviceMemory && navigator.deviceMemory <= 1);
 }
-// A device with four cores or fewer is measured on the idle cover: 12 frames, average gap above 24 ms means slow.
+// A device with four cores or fewer is measured on the idle cover: 24 frames, average gap above 34 ms means slow.
 function probeFrames() {
   if (!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) return;
   let count = 0;
   let first = 0;
   const step = (now) => {
-    if (state !== 'closed') return;
+    if (state !== 'closed' || document.hidden) return;
     if (!first) first = now;
     count += 1;
-    if (count <= 12) { requestAnimationFrame(step); return; }
-    slowFrames = (now - first) / 12 > 24;
+    if (count <= 24) { requestAnimationFrame(step); return; }
+    slowFrames = (now - first) / 24 > 34;
   };
-  requestAnimationFrame(step);
+  // The first second belongs to the photographs and the fonts.
+  later(() => requestAnimationFrame(step), 1000);
+}
+function filmLength() {
+  const value = getComputedStyle(cover).getPropertyValue('--film').trim();
+  const number = parseFloat(value);
+  if (!(number > 0)) return TIMING.film;
+  return value.endsWith('ms') ? number : number * 1000;
+}
+// The pictures of the film are ready before the guest taps.
+function decodePictures() {
+  document.querySelectorAll('#envelope img, .hero-img').forEach((picture) => { picture.decode?.().catch(() => {}); });
 }
 
 function stopArrival() {
   window.clearTimeout(arriveTimer);
-  root.classList.remove('thiep-arrive', 'thiep-arrive-flat');
+  root.classList.remove('thiep-arrive');
 }
-// The follow-through in the hero: the picture clears, the name board swings in (phones) or the two leaves unfold
-// (desktop), the gold arrives. Only after a real opening. The times are in css/thiep-moi.css and css/portrait-depth.css.
-function startArrival(full) {
+// The half of the film that plays in the hero. It has its own end: when the guest ends the cover early, the names still arrive in peace.
+function startArrival(length) {
   stopArrival();
-  root.classList.toggle('thiep-arrive-flat', !full);
   root.classList.add('thiep-arrive');
-  arriveTimer = window.setTimeout(stopArrival, TIMING.settle - (full ? TIMING.shown : TIMING.flatShown));
+  arriveTimer = window.setTimeout(stopArrival, length + 100);
 }
 
 function showPage() {
@@ -108,7 +114,15 @@ function showPage() {
   pageShown = true;
   root.classList.remove('cover-pending');
   root.classList.add('thiep-open');
+  themeColor?.setAttribute('content', COLOR_PAGE);
   announce('thiep:shown', { via, replay: isReplay });
+}
+
+// The cover is opaque now: the page under it goes to its top and the hero waits for its entrance.
+function setStage() {
+  if (root.classList.contains('cover-on')) return;
+  window.scrollTo(0, 0);
+  root.classList.add('cover-on');
 }
 
 function showCover() {
@@ -116,28 +130,33 @@ function showCover() {
   stopArrival();
   state = 'closed';
   pageShown = false;
-  cover.classList.remove('is-opening', 'is-3d', 'is-leaving');
+  cover.classList.remove('is-opening', 'is-leaving');
+  cover.classList.toggle('is-back', isReplay);
   hint.textContent = HINT_IDLE;
-  // The doors open onto the top of the page.
-  window.scrollTo(0, 0);
   // A classic scrollbar leaves when the page is locked. The page keeps its width (css/opening-album.css reads
-  // --scrollbar-w), so nothing shifts when the scrollbar returns at the hand-over.
+  // --scrollbar-w), so nothing shifts when the scrollbar returns at the end of the film.
   if (!root.classList.contains('modal-open')) root.style.setProperty('--scrollbar-w', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
   if (!cover.open) cover.showModal();
-  root.classList.add('cover-on');
-  root.classList.remove('cover-pending');
   syncScrollLock();
+  themeColor?.setAttribute('content', COLOR_DUSK);
+  if (isReplay) later(setStage, TIMING.back); else setStage();
+  root.classList.remove('cover-pending');
+  decodePictures();
   probeFrames();
 }
 
-// The cover cross-fades and the page shows under it.
-function leave() {
+// The cover fades and the page shows under it.
+function leave(fade) {
   if (state === 'leaving' || state === 'open') return;
   clearTimers();
   state = 'leaving';
+  cover.style.setProperty('--fade', `${fade}ms`);
+  cover.classList.remove('is-back');
   cover.classList.add('is-leaving');
+  // Without a film the hero stands complete under the cover before the cover clears.
+  root.classList.remove('cover-on');
   showPage();
-  later(finish, TIMING.fade);
+  later(finish, fade);
 }
 
 function finish() {
@@ -145,9 +164,10 @@ function finish() {
   const wasUp = state !== 'open';
   state = 'open';
   if (cover.open) cover.close();
-  cover.classList.remove('is-opening', 'is-3d', 'is-leaving');
+  cover.classList.remove('is-opening', 'is-leaving', 'is-back');
   root.classList.remove('cover-on', 'cover-pending');
   syncScrollLock();
+  showPage();
   // After the first opening the guest starts at the top of the card. After a replay the focus returns to #replay-btn
   // (set here: Safari does not focus a button on a mouse click, so the dialog cannot return the focus by itself).
   if (wasUp) ((isReplay && $('#replay-btn')) || page).focus({ preventScroll: true });
@@ -155,58 +175,43 @@ function finish() {
 
 // #open-btn and #open-seal: the explicit opening. Only this path may start the music.
 function openCover() {
-  if (state === 'opening' && performance.now() - tappedAt >= TIMING.secondTap) { leave(); return; }
   if (state !== 'closed') return;
   state = 'opening';
   via = 'open';
   tappedAt = performance.now();
   rememberOpened();
   announce('thiep:open', { music: !isReplay, via, replay: isReplay });
-  hint.textContent = HINT_OPENING;
-  if (reducedMotion.matches) { leave(); return; }
-  // The glare hides a late decode of the photograph.
-  const photograph = $('.hero-portrait img');
-  if (photograph && photograph.decode) photograph.decode().catch(() => {});
-  const full = canSwing();
-  cover.classList.toggle('is-3d', full);
+  clearTimers();
+  setStage();
+  if (reducedMotion.matches || !canFilm()) {
+    hint.textContent = HINT_OPENING;
+    leave(reducedMotion.matches ? TIMING.plain : TIMING.calm);
+    return;
+  }
+  const length = filmLength();
+  cover.classList.remove('is-back');
   cover.classList.add('is-opening');
-  later(() => { startArrival(full); showPage(); }, full ? TIMING.shown : TIMING.flatShown);
-  later(full ? finish : leave, full ? TIMING.done : TIMING.flatLeave);
+  startArrival(length);
+  later(() => { hint.textContent = HINT_OPENING; }, TIMING.hint);
+  // The end of the film is the end of the animation cover-clock. This is the failsafe.
+  later(finish, length + TIMING.failsafe);
 }
 
-// #skip-envelope and Escape: the page shows within TIMING.skipBy and no music starts.
+// #skip-envelope and Escape: the page shows within TIMING.skip and no music starts.
 function skipCover() {
   if (state === 'closed') {
     via = 'skip';
     rememberOpened();
     announce('thiep:open', { music: false, via, replay: isReplay });
+    clearTimers();
+    setStage();
   }
-  leave();
+  leave(TIMING.skip);
 }
 
 function replayCover() {
   isReplay = true;
   showCover();
-}
-
-// Desktop: the light on the dome of the medallion follows the pointer by a few pixels, as gilded metal does
-// (css/opening-album.css reads --gloss-shift and --gloss-lift on .door-seal-gloss::after).
-function followPointer() {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  let frame = 0;
-  let shift = 0;
-  let lift = 0;
-  cover.addEventListener('pointermove', (event) => {
-    if (state !== 'closed' || reducedMotion.matches) return;
-    shift = (event.clientX / window.innerWidth - 0.5) * 28;
-    lift = (event.clientY / window.innerHeight - 0.5) * 16;
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      cover.style.setProperty('--gloss-shift', `${shift.toFixed(1)}px`);
-      cover.style.setProperty('--gloss-lift', `${lift.toFixed(1)}px`);
-    });
-  }, { passive: true });
 }
 
 const canCover = Boolean(cover && page && hint && typeof cover.showModal === 'function');
@@ -215,22 +220,41 @@ if (canCover) {
   $('#open-seal')?.addEventListener('click', openCover);
   $('#skip-envelope')?.addEventListener('click', skipCover);
   $('#replay-btn')?.addEventListener('click', replayCover);
+  // A guest who taps again during the film wants the page now.
+  cover.addEventListener('click', () => {
+    if (state === 'opening' && performance.now() - tappedAt >= TIMING.secondTap) leave(TIMING.skip);
+  });
+  cover.addEventListener('animationend', (event) => {
+    if (event.animationName === 'cover-clock' && state === 'opening') finish();
+  });
+  // The full focus ring belongs to a guest with a keyboard (css/opening-album.css).
+  cover.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { event.preventDefault(); skipCover(); } else cover.classList.add('has-keys');
+  });
+  cover.addEventListener('pointerdown', () => cover.classList.remove('has-keys'));
+  // The back gesture of Android also closes a dialog.
   cover.addEventListener('cancel', (event) => { event.preventDefault(); skipCover(); });
-  // The dialog can close by another path (Escape pressed twice): bring the state in line.
+  // The dialog can close by another path (a second back gesture): bring the state in line.
   cover.addEventListener('close', () => {
     if (state === 'open') { syncScrollLock(); return; }
-    showPage();
     finish();
   });
   reducedMotion.addEventListener('change', () => {
     if (!reducedMotion.matches) return;
     stopArrival();
-    if (state === 'opening') leave();
+    if (state === 'opening') leave(TIMING.plain);
   });
-  followPointer();
 }
 
-// Start. The page starts open (no cover, no music, focus not moved) when the URL has a hash,
+// ---- Header ---- Transparent over the hero photograph; ivory once the guest has scrolled (css/thiep-moi.css).
+if (header) {
+  let ticking = false;
+  const ground = () => { ticking = false; header.classList.toggle('is-scrolled', window.scrollY > 24); };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(ground); } }, { passive: true });
+  ground();
+}
+
+// ---- Start ---- The page starts open (no cover, no music, focus not moved) when the URL has a hash,
 // when the guest already opened or skipped the cover in this tab, or when the cover cannot run. It also stays open when
 // html.cover-pending is gone: this file arrived after the 3 s limit of the inline script, and the guest is already reading.
 const startsOpen = !canCover || !root.classList.contains('cover-pending') || window.location.hash.length > 1 || wasOpened();

@@ -108,7 +108,7 @@ function showDone(message, sealed) {
 }
 function stampSeal() {
   if (reducedMotion.matches || !doneSeal.animate) return;
-  doneSeal.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, delay: 180, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
+  doneSeal.animate([{ opacity: 0, transform: 'scale(1.1)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 900, delay: 450, easing: 'cubic-bezier(.19, .78, .26, 1)', fill: 'backwards' });
 }
 
 if (state.rsvp) {

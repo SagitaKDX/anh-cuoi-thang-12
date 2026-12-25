@@ -1,59 +1,73 @@
-/* phan-chuyen.css: the story (section "story"): the heading, the honest note, four chapters as native <details>,
- * and the twin red thread ("tơ hồng") that ties them.
- *
- * The thread: two strands start apart (.tho-dau), meet at the first ring and twist together down to the seal (.tho-trien).
- * Each chapter carries the piece from its own ring to the next ring (details::before), so the thread follows a chapter that
- * opens or closes. The tile repeats with "round": a whole number of twists always stands between two rings.
- * Motion: js/scroll-moments.js writes --progress (0 to 1) on every [data-progress] element; the pieces join end to end, so
- * the thread is drawn by the scroll. Where the script does not run, --progress is absent and the fallback 1 shows all of it.
- * The words never move. */
-.story-section { --tho-w: 32px; --tho-pad: 52px; --nut-y: 34px; --nut: 15px; --trien: 36px; }
-.story-intro { max-width: 34rem; }
-.story-intro h2 br { display: inline; }
-.story-section .story-note { margin-top: var(--space-md); text-wrap: balance; }
+/* phan-chuyen.css: the story. The bouquet of the day the two families met, close, in late sun, and four chapters as native <details>.
+ * A closed chapter is a line of italic type between two quiet rules. The open chapter lies on a sheet of paper (.paper-bg);
+ * on a wide screen the sheet reaches over the edge of the photograph. The seal at the end is the only red.
+ * The script (js/story-chapters.js) is optional: without it the chapters open at once. */
+.story-section { position: relative; padding-top: var(--section); overflow: clip; }
+.story-intro { position: relative; z-index: 1; }
+.story-note { margin-top: var(--space-md); text-wrap: balance; }
 
-.story-chapters { position: relative; margin-top: var(--space-lg); max-width: 44rem; padding-left: var(--tho-pad); }
+/* Phones: the flowers come out of the page under the heading and go back into it above the first chapter */
+.story-flowers { margin: calc(var(--space-xs) * -1) calc(var(--gutter) * -1) calc(var(--space-sm) * -1); }
+.story-flowers .photo-win { aspect-ratio: 390 / 400; background: none; -webkit-mask: linear-gradient(transparent, var(--mask) 34%, var(--mask) 84%, transparent 98%); mask: linear-gradient(transparent, var(--mask) 34%, var(--mask) 84%, transparent 98%); }
+.story-flowers img { object-position: 50% 45%; }
 
-/* The two loose ends */
-.tho-dau { display: block; width: var(--tho-w); height: 64px; margin-left: calc(var(--tho-pad) * -1); margin-bottom: calc(var(--nut-y) * -1); background: var(--to-hong-dau) center / 100% 100% no-repeat; }
-/* The twisted piece of each chapter, from its ring to the next one */
-.story-chapters > details { position: relative; border-bottom: 1px solid var(--g-line-soft); }
-.story-chapters > details:last-of-type { border-bottom-color: var(--anh-nang-0); }
-.story-chapters > details::before { content: ""; position: absolute; left: calc(var(--tho-pad) * -1); top: var(--nut-y); width: var(--tho-w); height: 100%; background: var(--to-hong) 0 0 / var(--tho-w) 96px no-repeat round; pointer-events: none; }
-.tho-dau, .story-chapters > details::before { clip-path: inset(0 0 calc((1 - var(--progress, 1)) * 100%) 0); }
+.story-chapters { position: relative; z-index: 1; }
+.story-chapters > details { --out: 12px; position: relative; isolation: isolate; border-bottom: 1px solid var(--rule); transition: border-color var(--dur-fade); }
+.story-chapters > details[open], .story-chapters > details:has(+ details[open]), .story-chapters > details:last-of-type { border-color: transparent; }
 
-/* A chapter row: 68 px, the whole row is the target */
-.story-chapters summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 68px; padding-block: var(--space-sm); list-style: none; font-family: var(--font-display); font-weight: 600; font-size: var(--text-chapter); line-height: 1.2; color: var(--muc); cursor: pointer; }
+/* One row: the whole width is the target */
+.story-chapters summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 72px; padding: var(--space-sm) var(--space-2xs) var(--space-sm); list-style: none; font: italic 500 var(--text-title)/1.3 var(--serif); color: var(--fg); cursor: pointer; }
 .story-chapters summary::-webkit-details-marker { display: none; }
-.story-chapters details[open] > summary { color: var(--son); }
+/* The sheet belongs to the whole chapter: summary is not positioned, so the sheet measures itself on details */
+.story-chapters .paper-bg { inset: 4px calc(var(--out) * -1); z-index: -1; opacity: 0; transition: opacity var(--dur-fade) var(--settle); }
+.story-chapters details[open] > summary .paper-bg { opacity: 1; transition-duration: 1.2s; }
 
-/* The ring: hollow until the thread arrives, then red */
-.story-chapters summary::before, .story-chapters summary::after { content: ""; position: absolute; z-index: 1; left: calc((var(--tho-w) - var(--nut)) / 2 - var(--tho-pad)); top: calc(var(--nut-y) - var(--nut) / 2); width: var(--nut); height: var(--nut); border-radius: var(--radius-round); }
-.story-chapters summary::before { background: var(--giay-do); box-shadow: inset 0 0 0 2px var(--son-tuoi); }
-.story-chapters summary::after { background: var(--son-tuoi); opacity: clamp(0, var(--progress, 1) * 1000, 1); transition: opacity var(--dur-hover) var(--ease-out); }
-
-/* The sign at the end of the row: a plus while closed, a minus while open */
-.chuong-dau { position: relative; flex: none; width: 16px; height: 16px; margin-right: var(--space-2xs); color: var(--g-line); }
-.chuong-dau::before, .chuong-dau::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: currentColor; }
-.chuong-dau::after { transform: rotate(90deg); transition: transform var(--dur-short) var(--ease-out); }
+/* The sign: a thin plus, a minus while the chapter is open */
+.chuong-dau { position: relative; flex: none; width: 15px; height: 15px; color: var(--gold-low); }
+.chuong-dau::before, .chuong-dau::after { content: ''; position: absolute; left: 0; top: 7px; width: 15px; height: 1px; background: currentColor; }
+.chuong-dau::after { transform: rotate(90deg); transition: transform .9s var(--settle); }
 details[open] > summary .chuong-dau::after { transform: none; }
 
-.chuong-loi { max-width: 36ch; padding-bottom: var(--space-lg); color: var(--muc-nhat); }
-
-/* The seal closes the thread. It stamps when the thread reaches it (--progress leaves 0). */
-.tho-trien { --size: var(--trien); --den: clamp(0, var(--progress, 1) * 1000, 1); position: relative; z-index: 1; margin-left: calc((var(--tho-w) - var(--trien)) / 2 - var(--tho-pad)); margin-top: calc(var(--nut-y) - var(--space-2xs)); opacity: var(--den); transform: scale(calc(1.08 - 0.08 * var(--den))); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.chuong-loi { max-width: 33em; padding: 0 var(--space-2xs) 36px; text-wrap: pretty; }
+.story-seal { --size: 46px; margin: var(--space-lg) auto 0; }
 
 @media (hover: hover) {
-  .story-chapters summary:hover { color: var(--son); }
-  .story-chapters summary:hover .chuong-dau { color: var(--son); }
+  .story-chapters summary > span { transition: transform .9s var(--settle); }
+  .story-chapters details:not([open]) > summary:hover > span:first-of-type { transform: translateX(6px); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .story-chapters details[open] > .chuong-loi { animation: chuong-vao 1.2s var(--settle) .12s both; }
+  @keyframes chuong-vao { from { opacity: 0; transform: translateY(10px); } }
 }
 
-/* From 900 px: one column on the centre axis: the heading and the note, then the thread with its chapters. */
-@media (min-width: 56.25rem) {
-  .story-section { --tho-pad: 72px; --nut-y: 44px; --nut: 17px; --trien: 44px; }
-  .story-intro { max-width: none; text-align: center; }
-  .story-intro .story-note { margin-inline: auto; }
-  .story-chapters { margin: var(--space-xl) auto 0; }
-  .story-chapters summary { min-height: 88px; padding-block: var(--space-md); font-size: var(--text-place); }
-  .chuong-loi { max-width: 46ch; padding-bottom: var(--space-xl); }
+/* Tablets: the flowers keep their size and go out to the right; their left side fades like their top */
+@media (min-width: 640px) and (max-width: 899.98px) {
+  .story-flowers { width: 620px; margin-left: auto; margin-top: -52px; }
+  .story-flowers .photo-win { -webkit-mask: linear-gradient(transparent, var(--mask) 34%, var(--mask) 84%, transparent 98%), linear-gradient(90deg, transparent, var(--mask) 40%); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, var(--mask) 34%, var(--mask) 84%, transparent 98%) intersect, linear-gradient(90deg, transparent, var(--mask) 40%); }
+}
+
+/* Wide screens: the words at the left, the flowers at the right out to the edge of the screen */
+@media (min-width: 900px) {
+  .story-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: auto 1fr; column-gap: 72px; }
+  .story-intro { padding-top: 40px; }
+  .story-flowers { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+  .story-flowers .photo-win { aspect-ratio: auto; height: 740px; width: calc(100% + clamp(var(--gutter), 50vw - var(--container) / 2, 160px)); -webkit-mask: none; mask: none; border-radius: var(--radius) 0 0 var(--radius); }
+  .story-flowers img { object-position: 38% 50%; }
+  .story-chapters { margin-top: 44px; }
+  .story-chapters > details { --out: 28px; }
+  .story-chapters > details[open] > summary .paper-bg { right: -132px; }
+  .story-chapters summary { min-height: 84px; }
+  .chuong-loi { max-width: 29em; padding-bottom: 40px; }
+  .story-seal { --size: 52px; margin-inline: 0; }
+}
+/* On paper every chapter is open. */
+@media print {
+  .story-section { break-before: page; padding-top: var(--space-lg); }
+  .story-section .story-flowers { margin-top: var(--space-md); }
+  .story-flowers .photo-win { aspect-ratio: auto; height: 200px; }
+  .story-chapters > details { break-inside: avoid; }
+  .story-chapters details::details-content { content-visibility: visible; }
+  .story-chapters summary { min-height: 48px; }
+  .chuong-loi { padding-bottom: var(--space-md); }
+  .chuong-dau { display: none; }
 }

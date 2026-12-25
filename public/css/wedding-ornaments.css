@@ -1,43 +1,13 @@
-/* wedding-ornaments.css: the motifs of the inline sprite in index.html (#song-hy, #medallion, #la-trau, #qua-cau, #hoa-chanh, #trien).
- *
- * How to place a motif:
- *   <svg class="hy" role="img" aria-label="Song Hỷ"><use href="#song-hy"/></svg>        the glyph alone, in currentColor
- *   <svg class="coin" aria-hidden="true"><use href="#medallion"/></svg>                 the gilded coin (thiep-moi.css)
- *   <span class="medallion"><svg aria-hidden="true"><use href="#medallion"/></svg></span>   the large medallion with its cast shadow
- *   <svg class="motif motif-trau" aria-hidden="true"><use href="#la-trau"/></svg>       betel leaf (the bride's side)
- *   <svg class="motif motif-cau" aria-hidden="true"><use href="#qua-cau"/></svg>        areca nuts (the groom's side)
- *   <svg class="motif hoa-chanh" aria-hidden="true"><use href="#hoa-chanh"/></svg>      four-petal flower (inside .rule-flower)
- *   <svg class="seal" role="img" aria-label="Song Hỷ"><use href="#trien"/></svg>        the square seal (thiep-moi.css)
- * Size: set --size on the element. Colour: line motifs and the glyph draw in currentColor.
- * The Song Hỷ is always whole and upright: never rotate, mirror, clip or split .hy, .coin, .medallion or .seal.
- */
+/* wedding-ornaments.css: the Song Hỷ and the painted ornaments.
+ *   <img class="seal" src="./art/seal.webp" width="320" height="320" alt="Song Hỷ">     the vermilion seal (uneven ink), 40 px or more
+ *   <svg class="seal" aria-hidden="true"><use href="#trien"/></svg>                    the same seal as a drawing, under 40 px
+ *   <img class="hy" src="./art/hy-ink.webp" width="480" height="480" alt="Song Hỷ">     the glyph in brushed ink, without a ground
+ *   <img class="trau-cau" src="./art/trau-cau.webp" width="660" height="573" alt="" aria-hidden="true">
+ * Size: set --size on the element. The Song Hỷ is always whole and upright: never rotate, mirror, crop or split it. */
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-
-/* The glyph: 17 x 17.5 units. Red on paper, gold on lacquer, through the ground role. */
-.hy { display: block; flex: none; width: var(--size, 92px); height: auto; aspect-ratio: 17 / 17.5; color: var(--g-strong); fill: currentColor; }
-
-/* Line motifs: one stroke weight, no fill. Gold on lacquer, dark gold on paper. */
-.motif { display: block; flex: none; width: var(--size, 56px); height: var(--size, 56px); color: var(--g-motif); }
-.hoa-chanh { --size: 14px; }
-
-/* The large medallion. Its shadow is a drawn ellipse under the disc, not a filter. */
-.medallion { position: relative; display: block; flex: none; width: var(--size, 180px); height: var(--size, 180px); }
-.medallion::before { content: ""; position: absolute; inset: 6% 3% -5%; border-radius: var(--radius-round); background: radial-gradient(closest-side, var(--bong-son-55), var(--bong-son-28) 72%, var(--anh-nang-0)); }
-.medallion > svg { position: relative; width: 100%; height: 100%; }
-
-/* Paint of the sprite's parts. The metal gradient lives here and nowhere else. */
-.kim-1 { stop-color: var(--kim-1); }
-.kim-2 { stop-color: var(--kim-2); }
-.kim-3 { stop-color: var(--kim-3); }
-.kim-4 { stop-color: var(--kim-4); }
-.kim-5 { stop-color: var(--kim-5); }
-.kim-quy { stop-color: var(--vang-quy); }
-.mh-lot { fill: var(--kim-6); }
-.mh-chi { fill: none; stroke: var(--kim-5); }
-.mh-bong { fill: var(--hy-bong); }
-.mh-chu { fill: var(--hy-do); }
-.van-sang { fill: none; stroke: var(--kim-sang); }
-.van-toi { fill: none; stroke: var(--kim-5); }
-.van-o { fill: var(--kim-sang); }
-.trien-nen { fill: var(--trien-nen, var(--son-tuoi)); }
-.trien-chu { fill: var(--trien-chu, var(--giay-do)); }
+.seal { display: block; flex: none; width: var(--size, 60px); height: auto; aspect-ratio: 1; }
+svg.seal { --size: 26px; }
+.trien-nen { fill: var(--son); }
+.trien-chu { fill: var(--cream); }
+.hy { display: block; flex: none; width: var(--size, 128px); height: auto; }
+.trau-cau { display: block; flex: none; width: var(--size, 218px); height: auto; }
